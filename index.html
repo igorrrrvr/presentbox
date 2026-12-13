@@ -656,15 +656,17 @@
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
 
-    if (deliveryMode === 'address' && !address) {
-      alert(i18n[lang].fill_address);
-      return;
-    }
+if (deliveryMode === 'address' && !address) {
+   if (tg.showAlert) tg.showAlert(i18n[lang].fill_address);
+   else alert(i18n[lang].fill_address);
+   return;
+ }
 
-    if (!phone || !username || !deliveryDate) {
-      alert(i18n[lang].fill_required);
-      return;
-    }
+ if (!phone || !username || !deliveryDate) {
+   if (tg.showAlert) tg.showAlert(i18n[lang].fill_required);
+   else alert(i18n[lang].fill_required);
+   return;
+ }
 
     const deliveryInfo = (deliveryMode === 'address')
       ? `Безкоштовна доставка: ${address}`
