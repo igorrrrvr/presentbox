@@ -111,6 +111,7 @@
     }
     .qty-btn { background: none; border: none; font-size: 18px; font-weight: 700; color: #000; width: 26px; cursor: pointer; }
 
+    /* Forms & Delivery Toggle */
     .form-group { margin-bottom: 16px; }
     .form-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .input, .textarea {
@@ -119,6 +120,21 @@
     }
     .input:focus, .textarea:focus { border-color: var(--gold); }
     .textarea { resize: vertical; min-height: 80px; }
+
+    .delivery-badge {
+      background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold); padding: 10px 14px; border-radius: 12px; font-size: 13px;
+      font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .delivery-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .deliv-btn {
+      padding: 12px 10px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.2s; text-align: center; line-height: 1.3;
+    }
+    .deliv-btn.active {
+      border-color: var(--gold); background: rgba(212, 175, 55, 0.15); color: var(--text);
+    }
 
     .summary-box {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
@@ -230,9 +246,25 @@
 
         <div class="summary-box" id="order-summary"></div>
 
+        <div class="delivery-badge">
+          <span>🚚</span>
+          <span data-i18n="free_delivery_note">Безкоштовна доставка на адресу в межах Братислави!</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="delivery_method_label">Спосіб отримання *</label>
+          <div class="delivery-options">
+            <button type="button" class="deliv-btn active" id="deliv-addr-btn" onclick="setDeliveryMode('address')" data-i18n="deliv_opt_addr">🚚 Доставка за адресою</button>
+            <button type="button" class="deliv-btn" id="deliv-mgr-btn" onclick="setDeliveryMode('manager')" data-i18n="deliv_opt_mgr">💬 Домовитись з менеджером</button>
+          </div>
+          <div id="address-input-wrap">
+            <input type="text" id="user-address" class="input" data-i18n-placeholder="address_ph" placeholder="Вулиця, номер будинку, під'їзд (Bratislava)">
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label" data-i18n="wish_label">✨ Спеціальне побажання / свій товар (необов'язково)</label>
-          <textarea id="special-wish" class="textarea" data-i18n-placeholder="wish_ph" placeholder="Хочете додати щось особливе, чого немає в списку? Напишіть тут, і менеджер узгодить деталі та ціну."></textarea>
+          <textarea id="special-wish" class="textarea" data-i18n-placeholder="wish_ph" placeholder="Хочете додати щось особливе, чого немає в списку? Напишіть тут..."></textarea>
         </div>
 
         <div class="form-group">
@@ -305,6 +337,7 @@
   let boxPrice = 5;
   let managerUsername = "";
   let selectedTarget = "";
+  let deliveryMode = "address"; // 'address' або 'manager'
   let cart = {};
   let currentStep = 1;
 
@@ -334,6 +367,11 @@
       card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
       checkout_title: "Крок 4: Оформлення",
       checkout_sub: "Перевірте склад боксу та заповніть контакти",
+      free_delivery_note: "Безкоштовна доставка на адресу в межах Братислави!",
+      delivery_method_label: "Спосіб отримання *",
+      deliv_opt_addr: "🚚 Доставка за адресою",
+      deliv_opt_mgr: "💬 Домовитись з менеджером",
+      address_ph: "Вулиця, номер будинку, під'їзд (Bratislava)",
       wish_label: "✨ Спеціальне побажання / свій товар (необов'язково)",
       wish_ph: "Хочете додати щось особливе, чого немає в списку? Напишіть тут...",
       phone_label: "Номер телефону *",
@@ -358,6 +396,7 @@
       status_label: "Поточний статус:",
       not_found: "Замовлення з таким номером не знайдено.",
       fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!",
+      fill_address: "Будь ласка, вкажіть адресу доставки по Братиславі або оберіть «Домовитись з менеджером»!",
       empty_cat: "У цій категорії поки немає доступних товарів."
     },
     ru: {
@@ -385,6 +424,11 @@
       card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
       checkout_title: "Шаг 4: Оформление",
       checkout_sub: "Проверьте состав бокса и заполните контакты",
+      free_delivery_note: "Бесплатная доставка по адресу в пределах Братиславы!",
+      delivery_method_label: "Способ получения *",
+      deliv_opt_addr: "🚚 Доставка по адресу",
+      deliv_opt_mgr: "💬 Договориться с менеджером",
+      address_ph: "Улица, номер дома, подъезд (Bratislava)",
       wish_label: "✨ Специальное пожелание / свой товар (необязательно)",
       wish_ph: "Хотите добавить что-то особенное, чего нет в списке? Напишите тут...",
       phone_label: "Номер телефона *",
@@ -409,6 +453,7 @@
       status_label: "Текущий статус:",
       not_found: "Заказ с таким номером не найден.",
       fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!",
+      fill_address: "Пожалуйста, укажите адрес доставки по Братиславе или выберите «Договориться с менеджером»!",
       empty_cat: "В этой категории пока нет доступных товаров."
     }
   };
@@ -428,6 +473,13 @@
     if (document.getElementById('screen-builder').classList.contains('active')) {
       renderStep();
     }
+  }
+
+  function setDeliveryMode(mode) {
+    deliveryMode = mode;
+    document.getElementById('deliv-addr-btn').classList.toggle('active', mode === 'address');
+    document.getElementById('deliv-mgr-btn').classList.toggle('active', mode === 'manager');
+    document.getElementById('address-input-wrap').style.display = (mode === 'address') ? 'block' : 'none';
   }
 
   function showScreen(id) {
@@ -602,11 +654,21 @@
     const deliveryDate = document.getElementById('delivery-date').value;
     const cardText = document.getElementById('card-text').value.trim();
     const wish = document.getElementById('special-wish').value.trim();
+    const address = document.getElementById('user-address').value.trim();
+
+    if (deliveryMode === 'address' && !address) {
+      alert(i18n[lang].fill_address);
+      return;
+    }
 
     if (!phone || !username || !deliveryDate) {
       alert(i18n[lang].fill_required);
       return;
     }
+
+    const deliveryInfo = (deliveryMode === 'address')
+      ? `Безкоштовна доставка: ${address}`
+      : "Домовитись з менеджером";
 
     const btn = document.getElementById('next-step-btn');
     btn.disabled = true;
@@ -626,6 +688,7 @@
         body: JSON.stringify({
           userId: userId,
           target: selectedTarget,
+          deliveryInfo: deliveryInfo,
           username: username,
           phone: phone,
           deliveryDate: deliveryDate,
@@ -653,6 +716,8 @@
   function resetAndHome() {
     cart = {};
     selectedTarget = "";
+    setDeliveryMode('address');
+    document.getElementById('user-address').value = '';
     document.getElementById('card-text').value = '';
     document.getElementById('special-wish').value = '';
     showScreen('screen-home');
