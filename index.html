@@ -21,7 +21,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
 
-    /* Header */
     .header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 16px 20px; border-bottom: 1px solid var(--card-border);
@@ -44,7 +43,6 @@
     .screen.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Home Screen */
     .hero {
       text-align: center; padding: 28px 18px; margin-bottom: 24px;
       background: radial-gradient(circle at top, rgba(212, 175, 55, 0.15), transparent 70%), var(--card);
@@ -71,14 +69,25 @@
     }
     .menu-btn-left { display: flex; align-items: center; gap: 12px; }
 
-    /* Stepper */
+    .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+    .target-card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
+      padding: 28px 16px; text-align: center; cursor: pointer; transition: 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .target-card:hover, .target-card:active {
+      border-color: var(--gold); background: rgba(212, 175, 55, 0.08); transform: translateY(-2px);
+    }
+    .target-emoji { font-size: 44px; }
+    .target-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .target-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
     .step-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .back-link { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     .step-indicator { font-size: 13px; color: var(--gold); font-weight: 600; }
     .step-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
     .step-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 
-    /* Product Cards */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .item-card {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
@@ -102,7 +111,6 @@
     }
     .qty-btn { background: none; border: none; font-size: 18px; font-weight: 700; color: #000; width: 26px; cursor: pointer; }
 
-    /* Forms */
     .form-group { margin-bottom: 16px; }
     .form-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .input, .textarea {
@@ -119,7 +127,6 @@
     .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); }
     .summary-row.total { border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px; color: var(--text); font-weight: 700; font-size: 16px; }
 
-    /* Bottom Bar */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: rgba(24, 24, 28, 0.95);
       backdrop-filter: blur(12px); border-top: 1px solid var(--card-border);
@@ -133,7 +140,6 @@
     }
     .next-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Track & Success */
     .status-card {
       background: var(--card); border: 1px solid var(--gold); border-radius: var(--radius);
       padding: 20px; text-align: center; margin-top: 16px;
@@ -160,7 +166,7 @@
         <p data-i18n="hero_sub">Збери унікальний подарунок у фірмовій чорній коробці за 1 хвилину</p>
       </div>
 
-      <button class="menu-btn primary" onclick="startConstructor()">
+      <button class="menu-btn primary" onclick="showScreen('screen-target')">
         <span class="menu-btn-left">🎁 <span data-i18n="btn_create">Створити нове замовлення</span></span>
         <span>→</span>
       </button>
@@ -176,6 +182,29 @@
       </a>
     </div>
 
+    <!-- ЕКРАН 1.5: ДЛЯ КОГО БОКС -->
+    <div id="screen-target" class="screen">
+      <div class="step-header">
+        <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
+      </div>
+      <h2 class="step-title" data-i18n="target_title">Для кого збираємо бокс?</h2>
+      <p class="step-sub" data-i18n="target_sub">Ми підберемо найкращі варіанти наповнення</p>
+
+      <div class="target-grid">
+        <div class="target-card" onclick="selectTarget('Для нього')">
+          <div class="target-emoji">🖤</div>
+          <div class="target-title" data-i18n="for_him">Для нього</div>
+          <div class="target-sub" data-i18n="for_him_sub">Стильні аксесуари та улюблені солодощі</div>
+        </div>
+
+        <div class="target-card" onclick="selectTarget('Для неї')">
+          <div class="target-emoji">🌹</div>
+          <div class="target-title" data-i18n="for_her">Для неї</div>
+          <div class="target-sub" data-i18n="for_her_sub">Ніжні прикраси, солодощі та романтика</div>
+        </div>
+      </div>
+    </div>
+
     <!-- ЕКРАН 2: КОНСТРУКТОР -->
     <div id="screen-builder" class="screen">
       <div class="step-header">
@@ -185,7 +214,6 @@
 
       <div id="builder-loading" class="loader" data-i18n="loading">Завантаження асортименту...</div>
 
-      <!-- Кроки 1-3: Категорії товарів -->
       <div id="step-items" style="display:none;">
         <h2 class="step-title" id="step-title">Солодощі</h2>
         <p class="step-sub" id="step-sub">Оберіть бажані позиції для наповнення</p>
@@ -196,7 +224,6 @@
         <div class="grid" id="items-grid"></div>
       </div>
 
-      <!-- Крок 4: Оформлення та побажання -->
       <div id="step-checkout" style="display:none;">
         <h2 class="step-title" data-i18n="checkout_title">Оформлення замовлення</h2>
         <p class="step-sub" data-i18n="checkout_sub">Перевірте склад боксу та вкажіть контакти</p>
@@ -277,8 +304,9 @@
   let catalog = [];
   let boxPrice = 5;
   let managerUsername = "";
-  let cart = {}; // { id: qty }
-  let currentStep = 1; // 1: Солодощі, 2: Додатки, 3: Листівки, 4: Оформлення
+  let selectedTarget = "";
+  let cart = {};
+  let currentStep = 1;
 
   const i18n = {
     ua: {
@@ -288,6 +316,12 @@
       btn_create: "Створити нове замовлення",
       btn_track: "Відстежити замовлення",
       btn_manager: "Зв'язатися з менеджером",
+      target_title: "Для кого збираємо бокс?",
+      target_sub: "Ми підберемо найкращі варіанти наповнення",
+      for_him: "Для нього",
+      for_him_sub: "Стильні аксесуари та улюблені солодощі",
+      for_her: "Для неї",
+      for_her_sub: "Ніжні прикраси, солодощі та романтика",
       back: "Назад",
       loading: "Завантаження асортименту...",
       step1_t: "Крок 1: Солодощі",
@@ -311,6 +345,9 @@
       sending: "Оформлення...",
       add: "+ Додати",
       base_box: "Фірмова чорна коробка",
+      target_summary: "Для кого:",
+      target_him_val: "Для нього",
+      target_her_val: "Для неї",
       success_title: "Замовлення прийнято!",
       success_sub: "Ваш номер замовлення:",
       success_note: "Менеджер зв'яжеться з вами найближчим часом для підтвердження деталей та оплати.",
@@ -320,7 +357,8 @@
       track_btn: "Перевірити статус",
       status_label: "Поточний статус:",
       not_found: "Замовлення з таким номером не знайдено.",
-      fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!"
+      fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!",
+      empty_cat: "У цій категорії поки немає доступних товарів."
     },
     ru: {
       badge: "14 Февраля • Bratislava",
@@ -329,6 +367,12 @@
       btn_create: "Создать новый заказ",
       btn_track: "Отследить заказ",
       btn_manager: "Связаться с менеджером",
+      target_title: "Для кого собираем бокс?",
+      target_sub: "Мы подберём лучшие варианты наполнения",
+      for_him: "Для него",
+      for_him_sub: "Стильные аксессуары и любимые сладости",
+      for_her: "Для неё",
+      for_her_sub: "Нежные украшения, сладости и романтика",
       back: "Назад",
       loading: "Загрузка ассортимента...",
       step1_t: "Шаг 1: Сладости",
@@ -352,6 +396,9 @@
       sending: "Оформление...",
       add: "+ Добавить",
       base_box: "Фирменная чёрная коробка",
+      target_summary: "Для кого:",
+      target_him_val: "Для него",
+      target_her_val: "Для неё",
       success_title: "Заказ принят!",
       success_sub: "Ваш номер заказа:",
       success_note: "Менеджер свяжется с вами в ближайшее время для подтверждения деталей и оплаты.",
@@ -361,7 +408,8 @@
       track_btn: "Проверить статус",
       status_label: "Текущий статус:",
       not_found: "Заказ с таким номером не найден.",
-      fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!"
+      fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!",
+      empty_cat: "В этой категории пока нет доступных товаров."
     }
   };
 
@@ -388,9 +436,7 @@
     document.getElementById('bottom-bar').style.display = (id === 'screen-builder') ? 'flex' : 'none';
   }
 
-  // Завантаження каталогу при старті
   async function initApp() {
-    // Підставляємо юзернейм клієнта з Telegram, якщо є
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
       document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
     }
@@ -412,7 +458,11 @@
     }
   }
 
-  function startConstructor() {
+  function selectTarget(target) {
+    if (selectedTarget !== target) {
+      cart = {};
+    }
+    selectedTarget = target;
     currentStep = 1;
     showScreen('screen-builder');
     if (catalog.length > 0) {
@@ -447,7 +497,17 @@
       const grid = document.getElementById('items-grid');
       grid.innerHTML = '';
 
-      const filtered = catalog.filter(item => item.category === catMap[currentStep]);
+      const filtered = catalog.filter(item => {
+        const matchCat = item.category === catMap[currentStep];
+        const t = (item.target || "Для обох").toLowerCase();
+        const matchTarget = (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
+        return matchCat && matchTarget;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; color: var(--muted); font-size: 14px; padding: 20px 0;">${i18n[lang].empty_cat}</div>`;
+      }
+
       filtered.forEach(item => {
         const qty = cart[item.id] || 0;
         const name = lang === 'ua' ? item.name_ua : item.name_ru;
@@ -506,7 +566,9 @@
 
   function renderSummary() {
     const box = document.getElementById('order-summary');
-    let html = `<div class="summary-row"><span>${i18n[lang].base_box}</span><span>${boxPrice.toFixed(2)} €</span></div>`;
+    const targetDisplay = selectedTarget === 'Для нього' ? i18n[lang].target_him_val : i18n[lang].target_her_val;
+    let html = `<div class="summary-row"><span>${i18n[lang].target_summary}</span><span style="color:var(--text); font-weight:600;">${targetDisplay}</span></div>`;
+    html += `<div class="summary-row"><span>${i18n[lang].base_box}</span><span>${boxPrice.toFixed(2)} €</span></div>`;
     for (const [id, qty] of Object.entries(cart)) {
       const item = catalog.find(i => String(i.id) === String(id));
       if (item) {
@@ -523,7 +585,7 @@
       currentStep--;
       renderStep();
     } else {
-      showScreen('screen-home');
+      showScreen('screen-target');
     }
   }
 
@@ -535,7 +597,6 @@
       return;
     }
 
-    // Відправка замовлення
     const phone = document.getElementById('user-phone').value.trim();
     const username = document.getElementById('user-tg').value.trim();
     const deliveryDate = document.getElementById('delivery-date').value;
@@ -564,6 +625,7 @@
         method: 'POST',
         body: JSON.stringify({
           userId: userId,
+          target: selectedTarget,
           username: username,
           phone: phone,
           deliveryDate: deliveryDate,
@@ -590,6 +652,7 @@
 
   function resetAndHome() {
     cart = {};
+    selectedTarget = "";
     document.getElementById('card-text').value = '';
     document.getElementById('special-wish').value = '';
     showScreen('screen-home');
