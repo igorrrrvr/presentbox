@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PresentBox</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #18181c;
+      --card-border: #2a2a32;
+      --gold: #d4af37;
+      --gold-hover: #e5c148;
+      --accent: #e11d48;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
+
+    /* Header */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; border-bottom: 1px solid var(--card-border);
+      background: rgba(13, 13, 15, 0.9); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(135deg, #fff 30%, var(--gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .lang-switch {
+      display: flex; background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 2px;
+    }
+    .lang-btn {
+      background: none; border: none; color: var(--muted); padding: 5px 10px;
+      border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .lang-btn.active { background: var(--gold); color: #000; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 20px; }
+    .screen { display: none; animation: fadeIn 0.25s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Home Screen */
+    .hero {
+      text-align: center; padding: 28px 18px; margin-bottom: 24px;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.15), transparent 70%), var(--card);
+      border: 1px solid var(--card-border); border-radius: 24px;
+    }
+    .hero-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      background: rgba(225, 29, 72, 0.15); color: #fb7185;
+      font-size: 12px; font-weight: 600; margin-bottom: 12px; border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+    .hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+    .hero p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .menu-btn {
+      width: 100%; padding: 16px 20px; border-radius: var(--radius); border: 1px solid var(--card-border);
+      background: var(--card); color: var(--text); font-size: 16px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; cursor: pointer; transition: 0.2s; text-decoration: none;
+    }
+    .menu-btn:active { transform: scale(0.98); }
+    .menu-btn.primary {
+      background: linear-gradient(135deg, var(--gold), #b89225);
+      color: #000; border: none; font-weight: 700; box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+    }
+    .menu-btn-left { display: flex; align-items: center; gap: 12px; }
+
+    /* Stepper */
+    .step-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .back-link { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .step-indicator { font-size: 13px; color: var(--gold); font-weight: 600; }
+    .step-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .step-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    /* Product Cards */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .item-card.selected { border-color: var(--gold); background: rgba(212, 175, 55, 0.06); }
+    .item-img {
+      width: 100%; height: 110px; object-fit: cover; border-radius: 10px;
+      background: #232329; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .item-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+    .item-price { font-size: 14px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+
+    .add-btn {
+      width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--gold);
+      background: transparent; color: var(--gold); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .qty-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--gold); border-radius: 10px; padding: 4px 8px; color: #000; font-weight: 700;
+    }
+    .qty-btn { background: none; border: none; font-size: 18px; font-weight: 700; color: #000; width: 26px; cursor: pointer; }
+
+    /* Forms */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .input, .textarea {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--card); color: var(--text); font-size: 15px; outline: none;
+    }
+    .input:focus, .textarea:focus { border-color: var(--gold); }
+    .textarea { resize: vertical; min-height: 80px; }
+
+    .summary-box {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 18px; font-size: 14px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); }
+    .summary-row.total { border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px; color: var(--text); font-weight: 700; font-size: 16px; }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(24, 24, 28, 0.95);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--card-border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; z-index: 60;
+    }
+    .bottom-price-label { font-size: 11px; color: var(--muted); }
+    .bottom-price-val { font-size: 18px; font-weight: 800; color: var(--gold); }
+    .next-btn {
+      background: var(--gold); color: #000; border: none; padding: 12px 24px;
+      border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .next-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Track & Success */
+    .status-card {
+      background: var(--card); border: 1px solid var(--gold); border-radius: var(--radius);
+      padding: 20px; text-align: center; margin-top: 16px;
+    }
+    .loader { text-align: center; padding: 40px 0; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">PresentBox</div>
+    <div class="lang-switch">
+      <button class="lang-btn active" id="btn-ua" onclick="setLang('ua')">UA</button>
+      <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ЕКРАН 1: ГОЛОВНА -->
+    <div id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="hero-badge" data-i18n="badge">14 Лютого • Bratislava</div>
+        <h1 data-i18n="hero_title">Ідеальний бокс для особливої людини</h1>
+        <p data-i18n="hero_sub">Збери унікальний подарунок у фірмовій чорній коробці за 1 хвилину</p>
+      </div>
+
+      <button class="menu-btn primary" onclick="startConstructor()">
+        <span class="menu-btn-left">🎁 <span data-i18n="btn_create">Створити нове замовлення</span></span>
+        <span>→</span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screen-track')">
+        <span class="menu-btn-left">📦 <span data-i18n="btn_track">Відстежити замовлення</span></span>
+        <span>→</span>
+      </button>
+
+      <a id="manager-link" href="#" target="_blank" class="menu-btn">
+        <span class="menu-btn-left">💬 <span data-i18n="btn_manager">Зв'язатися з менеджером</span></span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <!-- ЕКРАН 2: КОНСТРУКТОР -->
+    <div id="screen-builder" class="screen">
+      <div class="step-header">
+        <button class="back-link" onclick="prevStep()">← <span data-i18n="back">Назад</span></button>
+        <div class="step-indicator" id="step-indicator">Крок 1 / 4</div>
+      </div>
+
+      <div id="builder-loading" class="loader" data-i18n="loading">Завантаження асортименту...</div>
+
+      <!-- Кроки 1-3: Категорії товарів -->
+      <div id="step-items" style="display:none;">
+        <h2 class="step-title" id="step-title">Солодощі</h2>
+        <p class="step-sub" id="step-sub">Оберіть бажані позиції для наповнення</p>
+        <div id="card-text-block" class="form-group" style="display:none; margin-top: 14px;">
+          <label class="form-label" data-i18n="card_label">Текст для підпису листівки (необов'язково)</label>
+          <textarea id="card-text" class="textarea" data-i18n-placeholder="card_ph" placeholder="Напишіть теплі слова, які ми впишемо в листівку..."></textarea>
+        </div>
+        <div class="grid" id="items-grid"></div>
+      </div>
+
+      <!-- Крок 4: Оформлення та побажання -->
+      <div id="step-checkout" style="display:none;">
+        <h2 class="step-title" data-i18n="checkout_title">Оформлення замовлення</h2>
+        <p class="step-sub" data-i18n="checkout_sub">Перевірте склад боксу та вкажіть контакти</p>
+
+        <div class="summary-box" id="order-summary"></div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="wish_label">✨ Спеціальне побажання / свій товар (необов'язково)</label>
+          <textarea id="special-wish" class="textarea" data-i18n-placeholder="wish_ph" placeholder="Хочете додати щось особливе, чого немає в списку? Напишіть тут, і менеджер узгодить деталі та ціну."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="phone_label">Номер телефону *</label>
+          <input type="tel" id="user-phone" class="input" placeholder="+421 9XX XXX XXX">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="tg_label">Ваш Telegram @username *</label>
+          <input type="text" id="user-tg" class="input" placeholder="@username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="date_label">Бажана дата отримання *</label>
+          <input type="date" id="delivery-date" class="input">
+        </div>
+      </div>
+    </div>
+
+    <!-- ЕКРАН 3: УСПІШНЕ ЗАМОВЛЕННЯ -->
+    <div id="screen-success" class="screen">
+      <div class="status-card">
+        <div style="font-size: 48px; margin-bottom: 12px;">🖤</div>
+        <h2 style="margin-bottom: 8px;" data-i18n="success_title">Замовлення прийнято!</h2>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;" data-i18n="success_sub">Ваш номер замовлення:</p>
+        <div id="created-order-num" style="font-size: 32px; font-weight: 800; color: var(--gold); margin-bottom: 16px;">#1001</div>
+        <p style="color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px;" data-i18n="success_note">
+          Менеджер зв'яжеться з вами найближчим часом для підтвердження деталей та оплати.
+        </p>
+        <button class="menu-btn primary" style="justify-content: center;" onclick="resetAndHome()" data-i18n="btn_home">На головну</button>
+      </div>
+    </div>
+
+    <!-- ЕКРАН 4: ВІДСТЕЖЕННЯ -->
+    <div id="screen-track" class="screen">
+      <div class="step-header">
+        <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
+      </div>
+      <h2 class="step-title" data-i18n="track_title">Відстежити замовлення</h2>
+      <p class="step-sub" data-i18n="track_sub">Введіть номер замовлення, який ви отримали при оформленні</p>
+
+      <div class="form-group">
+        <input type="number" id="track-input" class="input" placeholder="1001">
+      </div>
+      <button class="menu-btn primary" style="justify-content: center;" onclick="trackOrder()" data-i18n="track_btn">Перевірити статус</button>
+
+      <div id="track-result"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯ ПАНЕЛЬ КОНСТРУКТОРА -->
+  <div id="bottom-bar" class="bottom-bar" style="display:none;">
+    <div>
+      <div class="bottom-price-label" data-i18n="total_label">Разом (з коробкою):</div>
+      <div class="bottom-price-val" id="total-price">5.00 €</div>
+    </div>
+    <button class="next-btn" id="next-step-btn" onclick="nextStep()" data-i18n="next">Далі →</button>
+  </div>
+
+<script>
+  // === ВСТАВ СЮДИ СВОЄ ПОСИЛАННЯ ВІД GOOGLE APPS SCRIPT (/exec) ===
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
+  // ==============================================================
+
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  let lang = 'ua';
+  let catalog = [];
+  let boxPrice = 5;
+  let managerUsername = "";
+  let cart = {}; // { id: qty }
+  let currentStep = 1; // 1: Солодощі, 2: Додатки, 3: Листівки, 4: Оформлення
+
+  const i18n = {
+    ua: {
+      badge: "14 Лютого • Bratislava",
+      hero_title: "Ідеальний бокс для особливої людини",
+      hero_sub: "Збери унікальний подарунок у фірмовій чорній коробці за 1 хвилину",
+      btn_create: "Створити нове замовлення",
+      btn_track: "Відстежити замовлення",
+      btn_manager: "Зв'язатися з менеджером",
+      back: "Назад",
+      loading: "Завантаження асортименту...",
+      step1_t: "Крок 1: Солодощі",
+      step1_s: "Оберіть улюблені солодощі для боксу",
+      step2_t: "Крок 2: Додатки",
+      step2_s: "Браслети, кулони та приємні дрібниці",
+      step3_t: "Крок 3: Листівка",
+      step3_s: "Оберіть листівку та додайте текст привітання",
+      card_label: "Текст для підпису листівки (необов'язково)",
+      card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
+      checkout_title: "Крок 4: Оформлення",
+      checkout_sub: "Перевірте склад боксу та заповніть контакти",
+      wish_label: "✨ Спеціальне побажання / свій товар (необов'язково)",
+      wish_ph: "Хочете додати щось особливе, чого немає в списку? Напишіть тут...",
+      phone_label: "Номер телефону *",
+      tg_label: "Ваш Telegram @username *",
+      date_label: "Бажана дата отримання *",
+      total_label: "Разом (з коробкою):",
+      next: "Далі →",
+      submit: "Оформити замовлення",
+      sending: "Оформлення...",
+      add: "+ Додати",
+      base_box: "Фірмова чорна коробка",
+      success_title: "Замовлення прийнято!",
+      success_sub: "Ваш номер замовлення:",
+      success_note: "Менеджер зв'яжеться з вами найближчим часом для підтвердження деталей та оплати.",
+      btn_home: "На головну",
+      track_title: "Відстежити замовлення",
+      track_sub: "Введіть номер замовлення (наприклад, 1001)",
+      track_btn: "Перевірити статус",
+      status_label: "Поточний статус:",
+      not_found: "Замовлення з таким номером не знайдено.",
+      fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!"
+    },
+    ru: {
+      badge: "14 Февраля • Bratislava",
+      hero_title: "Идеальный бокс для особенного человека",
+      hero_sub: "Собери уникальный подарок в фирменной чёрной коробке за 1 минуту",
+      btn_create: "Создать новый заказ",
+      btn_track: "Отследить заказ",
+      btn_manager: "Связаться с менеджером",
+      back: "Назад",
+      loading: "Загрузка ассортимента...",
+      step1_t: "Шаг 1: Сладости",
+      step1_s: "Выберите любимые сладости для бокса",
+      step2_t: "Шаг 2: Дополнения",
+      step2_s: "Браслеты, кулоны и приятные мелочи",
+      step3_t: "Шаг 3: Открытка",
+      step3_s: "Выберите открытку и добавьте текст поздравления",
+      card_label: "Текст для подписи открытки (необязательно)",
+      card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
+      checkout_title: "Шаг 4: Оформление",
+      checkout_sub: "Проверьте состав бокса и заполните контакты",
+      wish_label: "✨ Специальное пожелание / свой товар (необязательно)",
+      wish_ph: "Хотите добавить что-то особенное, чего нет в списке? Напишите тут...",
+      phone_label: "Номер телефона *",
+      tg_label: "Ваш Telegram @username *",
+      date_label: "Желаемая дата получения *",
+      total_label: "Итого (с коробкой):",
+      next: "Далее →",
+      submit: "Оформить заказ",
+      sending: "Оформление...",
+      add: "+ Добавить",
+      base_box: "Фирменная чёрная коробка",
+      success_title: "Заказ принят!",
+      success_sub: "Ваш номер заказа:",
+      success_note: "Менеджер свяжется с вами в ближайшее время для подтверждения деталей и оплаты.",
+      btn_home: "На главную",
+      track_title: "Отследить заказ",
+      track_sub: "Введите номер заказа (например, 1001)",
+      track_btn: "Проверить статус",
+      status_label: "Текущий статус:",
+      not_found: "Заказ с таким номером не найден.",
+      fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!"
+    }
+  };
+
+  function setLang(newLang) {
+    lang = newLang;
+    document.getElementById('btn-ua').classList.toggle('active', lang === 'ua');
+    document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) el.innerText = i18n[lang][key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (i18n[lang][key]) el.placeholder = i18n[lang][key];
+    });
+    if (document.getElementById('screen-builder').classList.contains('active')) {
+      renderStep();
+    }
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('bottom-bar').style.display = (id === 'screen-builder') ? 'flex' : 'none';
+  }
+
+  // Завантаження каталогу при старті
+  async function initApp() {
+    // Підставляємо юзернейм клієнта з Telegram, якщо є
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
+      document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
+    }
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getCatalog`);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        catalog = data.items;
+        if (data.settings.box_price) boxPrice = Number(data.settings.box_price);
+        if (data.settings.manager_username) {
+          managerUsername = data.settings.manager_username.replace('@', '');
+          document.getElementById('manager-link').href = `https://t.me/${managerUsername}`;
+        }
+        updateTotal();
+      }
+    } catch (e) {
+      console.error("Помилка завантаження:", e);
+    }
+  }
+
+  function startConstructor() {
+    currentStep = 1;
+    showScreen('screen-builder');
+    if (catalog.length > 0) {
+      document.getElementById('builder-loading').style.display = 'none';
+      renderStep();
+    } else {
+      initApp().then(() => {
+        document.getElementById('builder-loading').style.display = 'none';
+        renderStep();
+      });
+    }
+  }
+
+  function renderStep() {
+    const itemsDiv = document.getElementById('step-items');
+    const checkoutDiv = document.getElementById('step-checkout');
+    const cardBlock = document.getElementById('card-text-block');
+    const nextBtn = document.getElementById('next-step-btn');
+
+    document.getElementById('step-indicator').innerText = (lang === 'ua' ? `Крок ${currentStep} / 4` : `Шаг ${currentStep} / 4`);
+
+    if (currentStep <= 3) {
+      itemsDiv.style.display = 'block';
+      checkoutDiv.style.display = 'none';
+      nextBtn.innerText = i18n[lang].next;
+
+      const catMap = { 1: 'Солодощі', 2: 'Додатки', 3: 'Листівки' };
+      document.getElementById('step-title').innerText = i18n[lang][`step${currentStep}_t`];
+      document.getElementById('step-sub').innerText = i18n[lang][`step${currentStep}_s`];
+      cardBlock.style.display = (currentStep === 3) ? 'block' : 'none';
+
+      const grid = document.getElementById('items-grid');
+      grid.innerHTML = '';
+
+      const filtered = catalog.filter(item => item.category === catMap[currentStep]);
+      filtered.forEach(item => {
+        const qty = cart[item.id] || 0;
+        const name = lang === 'ua' ? item.name_ua : item.name_ru;
+        const imgHtml = item.image
+          ? `<img src="${item.image}" class="item-img" alt="${name}">`
+          : `<div class="item-img">🎁</div>`;
+
+        const btnHtml = qty === 0
+          ? `<button class="add-btn" onclick="changeQty('${item.id}', 1, ${item.stock})">${i18n[lang].add}</button>`
+          : `<div class="qty-controls">
+               <button class="qty-btn" onclick="changeQty('${item.id}', -1, ${item.stock})">−</button>
+               <span>${qty}</span>
+               <button class="qty-btn" onclick="changeQty('${item.id}', 1, ${item.stock})">+</button>
+             </div>`;
+
+        grid.innerHTML += `
+          <div class="item-card ${qty > 0 ? 'selected' : ''}">
+            <div>
+              ${imgHtml}
+              <div class="item-name">${name}</div>
+              <div class="item-price">${item.price.toFixed(2)} €</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      });
+    } else {
+      itemsDiv.style.display = 'none';
+      checkoutDiv.style.display = 'block';
+      nextBtn.innerText = i18n[lang].submit;
+      renderSummary();
+    }
+    updateTotal();
+  }
+
+  function changeQty(id, delta, maxStock) {
+    const current = cart[id] || 0;
+    const next = current + delta;
+    if (next <= 0) delete cart[id];
+    else if (next <= maxStock) cart[id] = next;
+    renderStep();
+  }
+
+  function calcTotal() {
+    let sum = boxPrice;
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = catalog.find(i => String(i.id) === String(id));
+      if (item) sum += item.price * qty;
+    }
+    return sum;
+  }
+
+  function updateTotal() {
+    document.getElementById('total-price').innerText = calcTotal().toFixed(2) + ' €';
+  }
+
+  function renderSummary() {
+    const box = document.getElementById('order-summary');
+    let html = `<div class="summary-row"><span>${i18n[lang].base_box}</span><span>${boxPrice.toFixed(2)} €</span></div>`;
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = catalog.find(i => String(i.id) === String(id));
+      if (item) {
+        const name = lang === 'ua' ? item.name_ua : item.name_ru;
+        html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(item.price * qty).toFixed(2)} €</span></div>`;
+      }
+    }
+    html += `<div class="summary-row total"><span>${i18n[lang].total_label}</span><span style="color:var(--gold)">${calcTotal().toFixed(2)} €</span></div>`;
+    box.innerHTML = html;
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      currentStep--;
+      renderStep();
+    } else {
+      showScreen('screen-home');
+    }
+  }
+
+  async function nextStep() {
+    if (currentStep < 4) {
+      currentStep++;
+      renderStep();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // Відправка замовлення
+    const phone = document.getElementById('user-phone').value.trim();
+    const username = document.getElementById('user-tg').value.trim();
+    const deliveryDate = document.getElementById('delivery-date').value;
+    const cardText = document.getElementById('card-text').value.trim();
+    const wish = document.getElementById('special-wish').value.trim();
+
+    if (!phone || !username || !deliveryDate) {
+      alert(i18n[lang].fill_required);
+      return;
+    }
+
+    const btn = document.getElementById('next-step-btn');
+    btn.disabled = true;
+    btn.innerText = i18n[lang].sending;
+
+    const orderedItems = [];
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = catalog.find(i => String(i.id) === String(id));
+      if (item) orderedItems.push({ id: item.id, name: item.name_ua, qty: qty });
+    }
+
+    const userId = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : "";
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: userId,
+          username: username,
+          phone: phone,
+          deliveryDate: deliveryDate,
+          items: orderedItems,
+          cardText: cardText,
+          wish: wish,
+          total: calcTotal().toFixed(2)
+        })
+      });
+      const result = await response.json();
+      if (result.status === 'ok') {
+        document.getElementById('created-order-num').innerText = '#' + result.orderNumber;
+        showScreen('screen-success');
+      } else {
+        alert("Error: " + result.message);
+      }
+    } catch (e) {
+      alert("Помилка з'єднання. Спробуйте ще раз.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = i18n[lang].submit;
+    }
+  }
+
+  function resetAndHome() {
+    cart = {};
+    document.getElementById('card-text').value = '';
+    document.getElementById('special-wish').value = '';
+    showScreen('screen-home');
+  }
+
+  async function trackOrder() {
+    const num = document.getElementById('track-input').value.trim();
+    const resDiv = document.getElementById('track-result');
+    if (!num) return;
+
+    resDiv.innerHTML = `<div class="loader">...</div>`;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=trackOrder&orderNumber=${num}`);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        resDiv.innerHTML = `
+          <div class="status-card">
+            <div style="color:var(--muted); font-size:13px; margin-bottom:6px;">${i18n[lang].status_label}</div>
+            <div style="font-size:22px; font-weight:800; color:var(--gold);">${data.orderStatus}</div>
+          </div>
+        `;
+      } else {
+        resDiv.innerHTML = `<div class="status-card" style="border-color:var(--accent);">${i18n[lang].not_found}</div>`;
+      }
+    } catch (e) {
+      resDiv.innerHTML = `<div class="status-card">Помилка запиту</div>`;
+    }
+  }
+
+  initApp();
+</script>
+</body>
+</html>
