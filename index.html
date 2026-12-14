@@ -160,6 +160,18 @@
       background: var(--card); border: 1px solid var(--gold); border-radius: var(--radius);
       padding: 20px; text-align: center; margin-top: 16px;
     }
+    .order-history-card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 12px; text-align: left;
+    }
+    .order-history-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--card-border);
+    }
+    .order-badge {
+      background: rgba(212, 175, 55, 0.15); color: var(--gold);
+      padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;
+    }
     .loader { text-align: center; padding: 40px 0; color: var(--muted); font-size: 14px; }
   </style>
 </head>
@@ -170,6 +182,7 @@
     <div class="lang-switch">
       <button class="lang-btn active" id="btn-ua" onclick="setLang('ua')">UA</button>
       <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" id="btn-sk" onclick="setLang('sk')">SK</button>
     </div>
   </div>
 
@@ -187,7 +200,7 @@
         <span>→</span>
       </button>
 
-      <button class="menu-btn" onclick="showScreen('screen-track')">
+      <button class="menu-btn" onclick="openTrackScreen()">
         <span class="menu-btn-left">📦 <span data-i18n="btn_track">Відстежити замовлення</span></span>
         <span>→</span>
       </button>
@@ -268,7 +281,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" data-i18n="phone_label">Номер телефону *</label>
+          <label class="form-label" data-i18n="phone_label">Номер телефону (+421 або +380) *</label>
           <input type="tel" id="user-phone" class="input" placeholder="+421 9XX XXX XXX">
         </div>
 
@@ -288,28 +301,21 @@
     <div id="screen-success" class="screen">
       <div class="status-card">
         <div style="font-size: 48px; margin-bottom: 12px;">🖤</div>
-        <h2 style="margin-bottom: 8px;" data-i18n="success_title">Замовлення прийнято!</h2>
-        <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;" data-i18n="success_sub">Ваш номер замовлення:</p>
-        <div id="created-order-num" style="font-size: 32px; font-weight: 800; color: var(--gold); margin-bottom: 16px;">#1001</div>
-        <p style="color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px;" data-i18n="success_note">
-          Менеджер зв'яжеться з вами найближчим часом для підтвердження деталей та оплати.
+        <h2 style="margin-bottom: 10px;" data-i18n="success_title">Замовлення успішно прийняте!</h2>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;" data-i18n="success_note">
+          Чекайте повідомлення від менеджера для підтвердження. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.
         </p>
         <button class="menu-btn primary" style="justify-content: center;" onclick="resetAndHome()" data-i18n="btn_home">На головну</button>
       </div>
     </div>
 
-    <!-- ЕКРАН 4: ВІДСТЕЖЕННЯ -->
+    <!-- ЕКРАН 4: АВТОМАТИЧНЕ ВІДСТЕЖЕННЯ ЗАМОВЛЕНЬ -->
     <div id="screen-track" class="screen">
       <div class="step-header">
         <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
       </div>
-      <h2 class="step-title" data-i18n="track_title">Відстежити замовлення</h2>
-      <p class="step-sub" data-i18n="track_sub">Введіть номер замовлення, який ви отримали при оформленні</p>
-
-      <div class="form-group">
-        <input type="number" id="track-input" class="input" placeholder="1001">
-      </div>
-      <button class="menu-btn primary" style="justify-content: center;" onclick="trackOrder()" data-i18n="track_btn">Перевірити статус</button>
+      <h2 class="step-title" data-i18n="track_title">Мої замовлення</h2>
+      <p class="step-sub" data-i18n="track_sub">Актуальні статуси ваших замовлень у PresentBox</p>
 
       <div id="track-result"></div>
     </div>
@@ -337,7 +343,7 @@
   let boxPrice = 5;
   let managerUsername = "";
   let selectedTarget = "";
-  let deliveryMode = "address"; // 'address' або 'manager'
+  let deliveryMode = "address";
   let cart = {};
   let currentStep = 1;
 
@@ -374,7 +380,7 @@
       address_ph: "Вулиця, номер будинку, під'їзд (Bratislava)",
       wish_label: "✨ Спеціальне побажання / свій товар (необов'язково)",
       wish_ph: "Хочете додати щось особливе, чого немає в списку? Напишіть тут...",
-      phone_label: "Номер телефону *",
+      phone_label: "Номер телефону (+421 або +380) *",
       tg_label: "Ваш Telegram @username *",
       date_label: "Бажана дата отримання *",
       total_label: "Разом (з коробкою):",
@@ -386,16 +392,18 @@
       target_summary: "Для кого:",
       target_him_val: "Для нього",
       target_her_val: "Для неї",
-      success_title: "Замовлення прийнято!",
-      success_sub: "Ваш номер замовлення:",
-      success_note: "Менеджер зв'яжеться з вами найближчим часом для підтвердження деталей та оплати.",
+      success_title: "Замовлення успішно прийняте!",
+      success_note: "Чекайте повідомлення від менеджера для підтвердження. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.",
       btn_home: "На головну",
-      track_title: "Відстежити замовлення",
-      track_sub: "Введіть номер замовлення (наприклад, 1001)",
-      track_btn: "Перевірити статус",
-      status_label: "Поточний статус:",
-      not_found: "Замовлення з таким номером не знайдено.",
+      track_title: "Мої замовлення",
+      track_sub: "Актуальні статуси ваших замовлень у PresentBox",
+      track_loading: "Шукаємо ваші замовлення...",
+      no_orders: "У вас поки немає оформлених замовлень.",
+      order_date_lbl: "Дата отримання:",
+      order_items_lbl: "Склад:",
+      order_sum_lbl: "Сума:",
       fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!",
+      invalid_phone: "Введіть коректний номер телефону у форматі +421XXXXXXXXX або +380XXXXXXXXX!",
       fill_address: "Будь ласка, вкажіть адресу доставки по Братиславі або оберіть «Домовитись з менеджером»!",
       empty_cat: "У цій категорії поки немає доступних товарів."
     },
@@ -431,7 +439,7 @@
       address_ph: "Улица, номер дома, подъезд (Bratislava)",
       wish_label: "✨ Специальное пожелание / свой товар (необязательно)",
       wish_ph: "Хотите добавить что-то особенное, чего нет в списке? Напишите тут...",
-      phone_label: "Номер телефона *",
+      phone_label: "Номер телефона (+421 или +380) *",
       tg_label: "Ваш Telegram @username *",
       date_label: "Желаемая дата получения *",
       total_label: "Итого (с коробкой):",
@@ -443,25 +451,107 @@
       target_summary: "Для кого:",
       target_him_val: "Для него",
       target_her_val: "Для неё",
-      success_title: "Заказ принят!",
-      success_sub: "Ваш номер заказа:",
-      success_note: "Менеджер свяжется с вами в ближайшее время для подтверждения деталей и оплаты.",
+      success_title: "Заказ успешно принят!",
+      success_note: "Ожидайте сообщения от менеджера для подтверждения. Номер заказа и вся информация придут вам в чат с ботом через несколько секунд.",
       btn_home: "На главную",
-      track_title: "Отследить заказ",
-      track_sub: "Введите номер заказа (например, 1001)",
-      track_btn: "Проверить статус",
-      status_label: "Текущий статус:",
-      not_found: "Заказ с таким номером не найден.",
+      track_title: "Мои заказы",
+      track_sub: "Актуальные статусы ваших заказов в PresentBox",
+      track_loading: "Ищем ваши заказы...",
+      no_orders: "У вас пока нет оформленных заказов.",
+      order_date_lbl: "Дата получения:",
+      order_items_lbl: "Состав:",
+      order_sum_lbl: "Сумма:",
       fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!",
+      invalid_phone: "Введите корректный номер телефона в формате +421XXXXXXXXX или +380XXXXXXXXX!",
       fill_address: "Пожалуйста, укажите адрес доставки по Братиславе или выберите «Договориться с менеджером»!",
       empty_cat: "В этой категории пока нет доступных товаров."
+    },
+    sk: {
+      badge: "14. Február • Bratislava",
+      hero_title: "Ideálny darčekový box pre výnimočnú osobu",
+      hero_sub: "Vyskladajte jedinečný darček v čiernom boxe za 1 minútu",
+      btn_create: "Vytvoriť novú objednávku",
+      btn_track: "Sledovať objednávku",
+      btn_manager: "Kontaktovať manažéra",
+      target_title: "Pre koho pripravujeme box?",
+      target_sub: "Vyberieme tie najlepšie možnosti obsahu",
+      for_him: "Pre neho",
+      for_him_sub: "Štýlové doplnky a obľúbené sladkosti",
+      for_her: "Pre ňu",
+      for_her_sub: "Jemné šperky, sladkosti a romantika",
+      back: "Späť",
+      loading: "Načítavam sortiment...",
+      step1_t: "Krok 1: Sladkosti",
+      step1_s: "Vyberte obľúbené sladkosti do boxu",
+      step2_t: "Krok 2: Doplnky",
+      step2_s: "Náramky, prívesky a milé drobnosti",
+      step3_t: "Krok 3: Kartička",
+      step3_s: "Vyberte kartičku a pridajte text venovania",
+      card_label: "Text na kartičku (voliteľné)",
+      card_ph: "Napíšte milé slová, ktoré vpíšeme do kartičky...",
+      checkout_title: "Krok 4: Dokončenie objednávky",
+      checkout_sub: "Skontrolujte obsah boxu a vyplňte kontakty",
+      free_delivery_note: "Doručenie na adresu v rámci Bratislavy zdarma!",
+      delivery_method_label: "Spôsob doručenia *",
+      deliv_opt_addr: "🚚 Doručenie na adresu",
+      deliv_opt_mgr: "💬 Dohodnúť sa s manažérom",
+      address_ph: "Ulica, číslo domu, vchod (Bratislava)",
+      wish_label: "✨ Špeciálne prianie / vlastný tovar (voliteľné)",
+      wish_ph: "Chcete pridať niečo špeciálne, čo nie je v zozname? Napíšte sem...",
+      phone_label: "Telefónne číslo (+421 alebo +380) *",
+      tg_label: "Váš Telegram @username *",
+      date_label: "Želaný dátum doručenia *",
+      total_label: "Spolu (s boxom):",
+      next: "Ďalej →",
+      submit: "Objednať",
+      sending: "Odosielam...",
+      add: "+ Pridať",
+      base_box: "Čierny darčekový box",
+      target_summary: "Pre koho:",
+      target_him_val: "Pre neho",
+      target_her_val: "Pre ňu",
+      success_title: "Objednávka bola úspešne prijatá!",
+      success_note: "Čakajte na správu od manažéra pre potvrdenie. Číslo objednávky a všetky detaily vám prídu do chatu s botom o niekoľko sekúnd.",
+      btn_home: "Na hlavnú stránku",
+      track_title: "Moje objednávky",
+      track_sub: "Aktuálny stav vašich objednávok v PresentBox",
+      track_loading: "Hľadám vaše objednávky...",
+      no_orders: "Zatiaľ nemáte žiadne objednávky.",
+      order_date_lbl: "Dátum doručenia:",
+      order_items_lbl: "Obsah:",
+      order_sum_lbl: "Suma:",
+      fill_required: "Prosím, vyplňte telefón, Telegram a dátum doručenia!",
+      invalid_phone: "Zadajte platné telefónne číslo vo formáte +421XXXXXXXXX alebo +380XXXXXXXXX!",
+      fill_address: "Prosím, zadajte adresu doručenia v Bratislave alebo zvoľte «Dohodnúť sa s manažérom»!",
+      empty_cat: "V tejto kategórii zatiaľ nie sú dostupné položky."
     }
   };
+
+  function notifyAdminError(context, errorMsg) {
+    const userInfo = (tg.initDataUnsafe && tg.initDataUnsafe.user)
+      ? `@${tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.id}`
+      : "unknown";
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'reportError',
+        user: userInfo,
+        error: `${context}: ${errorMsg}`
+      })
+    }).catch(() => {});
+  }
+
+  function showPopup(msg) {
+    if (tg.showAlert) tg.showAlert(msg);
+    else alert(msg);
+  }
 
   function setLang(newLang) {
     lang = newLang;
     document.getElementById('btn-ua').classList.toggle('active', lang === 'ua');
     document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+    document.getElementById('btn-sk').classList.toggle('active', lang === 'sk');
+
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (i18n[lang][key]) el.innerText = i18n[lang][key];
@@ -488,6 +578,12 @@
     document.getElementById('bottom-bar').style.display = (id === 'screen-builder') ? 'flex' : 'none';
   }
 
+  function getItemName(item) {
+    if (lang === 'sk') return item.name_sk || item.name_ua;
+    if (lang === 'ru') return item.name_ru || item.name_ua;
+    return item.name_ua;
+  }
+
   async function initApp() {
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
       document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
@@ -504,9 +600,11 @@
           document.getElementById('manager-link').href = `https://t.me/${managerUsername}`;
         }
         updateTotal();
+      } else {
+        notifyAdminError("initApp getCatalog", data.message);
       }
     } catch (e) {
-      console.error("Помилка завантаження:", e);
+      notifyAdminError("initApp fetch", e.toString());
     }
   }
 
@@ -534,7 +632,8 @@
     const cardBlock = document.getElementById('card-text-block');
     const nextBtn = document.getElementById('next-step-btn');
 
-    document.getElementById('step-indicator').innerText = (lang === 'ua' ? `Крок ${currentStep} / 4` : `Шаг ${currentStep} / 4`);
+    const stepPrefix = lang === 'sk' ? 'Krok' : (lang === 'ru' ? 'Шаг' : 'Крок');
+    document.getElementById('step-indicator').innerText = `${stepPrefix} ${currentStep} / 4`;
 
     if (currentStep <= 3) {
       itemsDiv.style.display = 'block';
@@ -562,7 +661,7 @@
 
       filtered.forEach(item => {
         const qty = cart[item.id] || 0;
-        const name = lang === 'ua' ? item.name_ua : item.name_ru;
+        const name = getItemName(item);
         const imgHtml = item.image
           ? `<img src="${item.image}" class="item-img" alt="${name}">`
           : `<div class="item-img">🎁</div>`;
@@ -624,7 +723,7 @@
     for (const [id, qty] of Object.entries(cart)) {
       const item = catalog.find(i => String(i.id) === String(id));
       if (item) {
-        const name = lang === 'ua' ? item.name_ua : item.name_ru;
+        const name = getItemName(item);
         html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(item.price * qty).toFixed(2)} €</span></div>`;
       }
     }
@@ -649,24 +748,30 @@
       return;
     }
 
-    const phone = document.getElementById('user-phone').value.trim();
+    const rawPhone = document.getElementById('user-phone').value.trim();
+    const cleanPhone = rawPhone.replace(/[\s\-()]/g, '');
     const username = document.getElementById('user-tg').value.trim();
     const deliveryDate = document.getElementById('delivery-date').value;
     const cardText = document.getElementById('card-text').value.trim();
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
 
-if (deliveryMode === 'address' && !address) {
-   if (tg.showAlert) tg.showAlert(i18n[lang].fill_address);
-   else alert(i18n[lang].fill_address);
-   return;
- }
+    if (deliveryMode === 'address' && !address) {
+      showPopup(i18n[lang].fill_address);
+      return;
+    }
 
- if (!phone || !username || !deliveryDate) {
-   if (tg.showAlert) tg.showAlert(i18n[lang].fill_required);
-   else alert(i18n[lang].fill_required);
-   return;
- }
+    if (!cleanPhone || !username || !deliveryDate) {
+      showPopup(i18n[lang].fill_required);
+      return;
+    }
+
+    // Жорстка перевірка номера: +421XXXXXXXXX або +380XXXXXXXXX (9 цифр після коду країни)
+    const phoneRegex = /^\+(421|380)\d{9}$/;
+    if (!phoneRegex.test(cleanPhone)) {
+      showPopup(i18n[lang].invalid_phone);
+      return;
+    }
 
     const deliveryInfo = (deliveryMode === 'address')
       ? `Безкоштовна доставка: ${address}`
@@ -689,10 +794,11 @@ if (deliveryMode === 'address' && !address) {
         method: 'POST',
         body: JSON.stringify({
           userId: userId,
+          lang: lang,
           target: selectedTarget,
           deliveryInfo: deliveryInfo,
           username: username,
-          phone: phone,
+          phone: cleanPhone,
           deliveryDate: deliveryDate,
           items: orderedItems,
           cardText: cardText,
@@ -702,13 +808,14 @@ if (deliveryMode === 'address' && !address) {
       });
       const result = await response.json();
       if (result.status === 'ok') {
-        document.getElementById('created-order-num').innerText = '#' + result.orderNumber;
         showScreen('screen-success');
       } else {
-        alert("Error: " + result.message);
+        notifyAdminError("Order submit server error", result.message);
+        showPopup("Помилка при оформленні. Ми вже отримали сповіщення і скоро виправимо!");
       }
     } catch (e) {
-      alert("Помилка з'єднання. Спробуйте ще раз.");
+      notifyAdminError("Order submit network error", e.toString());
+      showPopup("Помилка з'єднання. Спробуйте ще раз.");
     } finally {
       btn.disabled = false;
       btn.innerText = i18n[lang].submit;
@@ -725,27 +832,47 @@ if (deliveryMode === 'address' && !address) {
     showScreen('screen-home');
   }
 
-  async function trackOrder() {
-    const num = document.getElementById('track-input').value.trim();
+  async function openTrackScreen() {
+    showScreen('screen-track');
     const resDiv = document.getElementById('track-result');
-    if (!num) return;
+    resDiv.innerHTML = `<div class="loader">${i18n[lang].track_loading}</div>`;
 
-    resDiv.innerHTML = `<div class="loader">...</div>`;
+    const userObj = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+    const userId = userObj.id || "";
+    const username = userObj.username || document.getElementById('user-tg').value.replace('@', '').trim();
+
     try {
-      const res = await fetch(`${SCRIPT_URL}?action=trackOrder&orderNumber=${num}`);
+      const res = await fetch(`${SCRIPT_URL}?action=getUserOrders&userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(username)}`);
       const data = await res.json();
-      if (data.status === 'ok') {
-        resDiv.innerHTML = `
-          <div class="status-card">
-            <div style="color:var(--muted); font-size:13px; margin-bottom:6px;">${i18n[lang].status_label}</div>
-            <div style="font-size:22px; font-weight:800; color:var(--gold);">${data.orderStatus}</div>
-          </div>
-        `;
+
+      if (data.status === 'ok' && data.orders && data.orders.length > 0) {
+        let html = '';
+        data.orders.forEach(o => {
+          html += `
+            <div class="order-history-card">
+              <div class="order-history-top">
+                <span style="font-weight:800; font-size:16px; color:var(--text);">#${o.orderNumber}</span>
+                <span class="order-badge">${o.orderStatus}</span>
+              </div>
+              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">
+                <b style="color:var(--text);">${i18n[lang].order_date_lbl}</b> ${o.deliveryDate}
+              </div>
+              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">
+                <b style="color:var(--text);">${i18n[lang].order_items_lbl}</b> ${o.items}
+              </div>
+              <div style="font-size:14px; color:var(--gold); font-weight:700; margin-top:8px;">
+                ${i18n[lang].order_sum_lbl} ${o.total}
+              </div>
+            </div>
+          `;
+        });
+        resDiv.innerHTML = html;
       } else {
-        resDiv.innerHTML = `<div class="status-card" style="border-color:var(--accent);">${i18n[lang].not_found}</div>`;
+        resDiv.innerHTML = `<div class="status-card" style="border-color:var(--card-border); color:var(--muted);">${i18n[lang].no_orders}</div>`;
       }
     } catch (e) {
-      resDiv.innerHTML = `<div class="status-card">Помилка запиту</div>`;
+      notifyAdminError("openTrackScreen", e.toString());
+      resDiv.innerHTML = `<div class="status-card" style="border-color:var(--accent);">Помилка завантаження</div>`;
     }
   }
 
