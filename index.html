@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PresentBox</title>
+  <title>Box4You</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -13,6 +13,7 @@
       --gold: #d4af37;
       --gold-hover: #e5c148;
       --accent: #e11d48;
+      --green: #10b981;
       --text: #f4f4f6;
       --muted: #9ca3af;
       --radius: 16px;
@@ -111,7 +112,6 @@
     }
     .qty-btn { background: none; border: none; font-size: 18px; font-weight: 700; color: #000; width: 26px; cursor: pointer; }
 
-    /* Forms & Delivery Toggle */
     .form-group { margin-bottom: 16px; }
     .form-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .input, .textarea {
@@ -120,6 +120,17 @@
     }
     .input:focus, .textarea:focus { border-color: var(--gold); }
     .textarea { resize: vertical; min-height: 80px; }
+
+    .promo-row { display: flex; gap: 8px; }
+    .promo-btn {
+      padding: 0 18px; border-radius: 12px; border: 1px solid var(--gold);
+      background: rgba(212, 175, 55, 0.12); color: var(--gold);
+      font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .promo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .promo-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
+    .promo-status.ok { color: var(--green); }
+    .promo-status.err { color: var(--accent); }
 
     .delivery-badge {
       background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35);
@@ -141,6 +152,7 @@
       padding: 16px; margin-bottom: 18px; font-size: 14px;
     }
     .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); }
+    .summary-row.discount { color: var(--green); font-weight: 600; }
     .summary-row.total { border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px; color: var(--text); font-weight: 700; font-size: 16px; }
 
     .bottom-bar {
@@ -178,7 +190,7 @@
 <body>
 
   <div class="header">
-    <div class="logo">PresentBox</div>
+    <div class="logo">Box4You</div>
     <div class="lang-switch">
       <button class="lang-btn active" id="btn-ua" onclick="setLang('ua')">UA</button>
       <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
@@ -259,6 +271,16 @@
 
         <div class="summary-box" id="order-summary"></div>
 
+        <!-- ПРОМОКОД -->
+        <div class="form-group">
+          <label class="form-label" data-i18n="promo_label">🏷️ Промокод (якщо є)</label>
+          <div class="promo-row">
+            <input type="text" id="promo-input" class="input" style="text-transform: uppercase;" data-i18n-placeholder="promo_ph" placeholder="Наприклад: LOVE10">
+            <button type="button" class="promo-btn" id="apply-promo-btn" onclick="applyPromoCode()" data-i18n="promo_apply">Застосувати</button>
+          </div>
+          <div id="promo-status" class="promo-status"></div>
+        </div>
+
         <div class="delivery-badge">
           <span>🚚</span>
           <span data-i18n="free_delivery_note">Безкоштовна доставка на адресу в межах Братислави!</span>
@@ -292,7 +314,7 @@
 
         <div class="form-group">
           <label class="form-label" data-i18n="date_label">Бажана дата отримання *</label>
-          <input type="date" id="delivery-date" class="input">
+          <input type="date" id="delivery-date" class="input" onchange="validateSelectedDate()">
         </div>
       </div>
     </div>
@@ -303,7 +325,7 @@
         <div style="font-size: 48px; margin-bottom: 12px;">🖤</div>
         <h2 style="margin-bottom: 10px;" data-i18n="success_title">Замовлення успішно прийняте!</h2>
         <p style="color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;" data-i18n="success_note">
-          Чекайте повідомлення від менеджера для підтвердження. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.
+          Чекайте повідомлення від менеджера для підтвердження замовлення. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.
         </p>
         <button class="menu-btn primary" style="justify-content: center;" onclick="resetAndHome()" data-i18n="btn_home">На головну</button>
       </div>
@@ -315,7 +337,7 @@
         <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
       </div>
       <h2 class="step-title" data-i18n="track_title">Мої замовлення</h2>
-      <p class="step-sub" data-i18n="track_sub">Актуальні статуси ваших замовлень у PresentBox</p>
+      <p class="step-sub" data-i18n="track_sub">Актуальні статуси ваших замовлень у Box4You</p>
 
       <div id="track-result"></div>
     </div>
@@ -331,21 +353,21 @@
   </div>
 
 <script>
-  // === ВСТАВ СЮДИ СВОЄ ПОСИЛАННЯ ВІД GOOGLE APPS SCRIPT (/exec) ===
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
-  // ==============================================================
 
   const tg = window.Telegram.WebApp;
   tg.expand();
 
   let lang = 'ua';
   let catalog = [];
+  let closedDates = [];
   let boxPrice = 5;
   let managerUsername = "";
   let selectedTarget = "";
   let deliveryMode = "address";
   let cart = {};
   let currentStep = 1;
+  let appliedPromo = null;
 
   const i18n = {
     ua: {
@@ -373,6 +395,13 @@
       card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
       checkout_title: "Крок 4: Оформлення",
       checkout_sub: "Перевірте склад боксу та заповніть контакти",
+      promo_label: "🏷️ Промокод (якщо є)",
+      promo_ph: "Наприклад: LOVE10",
+      promo_apply: "Застосувати",
+      promo_checking: "Перевірка...",
+      promo_ok: "Промокод активовано!",
+      promo_invalid: "Промокод не знайдено або вичерпано ліміт.",
+      discount_row: "Знижка за промокодом:",
       free_delivery_note: "Безкоштовна доставка на адресу в межах Братислави!",
       delivery_method_label: "Спосіб отримання *",
       deliv_opt_addr: "🚚 Доставка за адресою",
@@ -383,6 +412,7 @@
       phone_label: "Номер телефону (+421 або +380) *",
       tg_label: "Ваш Telegram @username *",
       date_label: "Бажана дата отримання *",
+      date_closed_err: "На жаль, на цю дату всі слоти вже закриті. Будь ласка, оберіть інший день!",
       total_label: "Разом (з коробкою):",
       next: "Далі →",
       submit: "Оформити замовлення",
@@ -393,10 +423,10 @@
       target_him_val: "Для нього",
       target_her_val: "Для неї",
       success_title: "Замовлення успішно прийняте!",
-      success_note: "Чекайте повідомлення від менеджера для підтвердження. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.",
+      success_note: "Чекайте повідомлення від менеджера для підтвердження замовлення. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.",
       btn_home: "На головну",
       track_title: "Мої замовлення",
-      track_sub: "Актуальні статуси ваших замовлень у PresentBox",
+      track_sub: "Актуальні статуси ваших замовлень у Box4You",
       track_loading: "Шукаємо ваші замовлення...",
       no_orders: "У вас поки немає оформлених замовлень.",
       order_date_lbl: "Дата отримання:",
@@ -405,7 +435,8 @@
       fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!",
       invalid_phone: "Введіть коректний номер телефону у форматі +421XXXXXXXXX або +380XXXXXXXXX!",
       fill_address: "Будь ласка, вкажіть адресу доставки по Братиславі або оберіть «Домовитись з менеджером»!",
-      empty_cat: "У цій категорії поки немає доступних товарів."
+      empty_cat: "У цій категорії поки немає доступних товарів.",
+      out_of_stock_msg: "На жаль, товар щойно розібрали. Залишок на складі:"
     },
     ru: {
       badge: "14 Февраля • Bratislava",
@@ -432,6 +463,13 @@
       card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
       checkout_title: "Шаг 4: Оформление",
       checkout_sub: "Проверьте состав бокса и заполните контакты",
+      promo_label: "🏷️ Промокод (если есть)",
+      promo_ph: "Например: LOVE10",
+      promo_apply: "Применить",
+      promo_checking: "Проверка...",
+      promo_ok: "Промокод активирован!",
+      promo_invalid: "Промокод не найден или исчерпан лимит.",
+      discount_row: "Скидка по промокоду:",
       free_delivery_note: "Бесплатная доставка по адресу в пределах Братиславы!",
       delivery_method_label: "Способ получения *",
       deliv_opt_addr: "🚚 Доставка по адресу",
@@ -442,6 +480,7 @@
       phone_label: "Номер телефона (+421 или +380) *",
       tg_label: "Ваш Telegram @username *",
       date_label: "Желаемая дата получения *",
+      date_closed_err: "К сожалению, на эту дату все слоты уже закрыты. Пожалуйста, выберите другой день!",
       total_label: "Итого (с коробкой):",
       next: "Далее →",
       submit: "Оформить заказ",
@@ -452,10 +491,10 @@
       target_him_val: "Для него",
       target_her_val: "Для неё",
       success_title: "Заказ успешно принят!",
-      success_note: "Ожидайте сообщения от менеджера для подтверждения. Номер заказа и вся информация придут вам в чат с ботом через несколько секунд.",
+      success_note: "Ожидайте сообщения от менеджера для подтверждения заказа. Номер заказа и вся информация придут вам в чат с ботом через несколько секунд.",
       btn_home: "На главную",
       track_title: "Мои заказы",
-      track_sub: "Актуальные статусы ваших заказов в PresentBox",
+      track_sub: "Актуальные статусы ваших заказов в Box4You",
       track_loading: "Ищем ваши заказы...",
       no_orders: "У вас пока нет оформленных заказов.",
       order_date_lbl: "Дата получения:",
@@ -464,7 +503,8 @@
       fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!",
       invalid_phone: "Введите корректный номер телефона в формате +421XXXXXXXXX или +380XXXXXXXXX!",
       fill_address: "Пожалуйста, укажите адрес доставки по Братиславе или выберите «Договориться с менеджером»!",
-      empty_cat: "В этой категории пока нет доступных товаров."
+      empty_cat: "В этой категории пока нет доступных товаров.",
+      out_of_stock_msg: "К сожалению, товар только что разобрали. Остаток на складе:"
     },
     sk: {
       badge: "14. Február • Bratislava",
@@ -491,6 +531,13 @@
       card_ph: "Napíšte milé slová, ktoré vpíšeme do kartičky...",
       checkout_title: "Krok 4: Dokončenie objednávky",
       checkout_sub: "Skontrolujte obsah boxu a vyplňte kontakty",
+      promo_label: "🏷️ Promo kód (ak máte)",
+      promo_ph: "Napríklad: LOVE10",
+      promo_apply: "Použiť",
+      promo_checking: "Overujem...",
+      promo_ok: "Promo kód bol aktivovaný!",
+      promo_invalid: "Promo kód neexistuje alebo bol vyčerpaný.",
+      discount_row: "Zľava s promo kódom:",
       free_delivery_note: "Doručenie na adresu v rámci Bratislavy zdarma!",
       delivery_method_label: "Spôsob doručenia *",
       deliv_opt_addr: "🚚 Doručenie na adresu",
@@ -501,6 +548,7 @@
       phone_label: "Telefónne číslo (+421 alebo +380) *",
       tg_label: "Váš Telegram @username *",
       date_label: "Želaný dátum doručenia *",
+      date_closed_err: "Ospravedlňujeme sa, tento termín je už plne obsadený. Vyberte si prosím iný deň!",
       total_label: "Spolu (s boxom):",
       next: "Ďalej →",
       submit: "Objednať",
@@ -511,10 +559,10 @@
       target_him_val: "Pre neho",
       target_her_val: "Pre ňu",
       success_title: "Objednávka bola úspešne prijatá!",
-      success_note: "Čakajte na správu od manažéra pre potvrdenie. Číslo objednávky a všetky detaily vám prídu do chatu s botom o niekoľko sekúnd.",
+      success_note: "Čakajte na správu od manažéra pre potvrdenie objednávky. Číslo objednávky a všetky detaily vám prídu do chatu s botom o niekoľko sekúnd.",
       btn_home: "Na hlavnú stránku",
       track_title: "Moje objednávky",
-      track_sub: "Aktuálny stav vašich objednávok v PresentBox",
+      track_sub: "Aktuálny stav vašich objednávok v Box4You",
       track_loading: "Hľadám vaše objednávky...",
       no_orders: "Zatiaľ nemáte žiadne objednávky.",
       order_date_lbl: "Dátum doručenia:",
@@ -523,9 +571,16 @@
       fill_required: "Prosím, vyplňte telefón, Telegram a dátum doručenia!",
       invalid_phone: "Zadajte platné telefónne číslo vo formáte +421XXXXXXXXX alebo +380XXXXXXXXX!",
       fill_address: "Prosím, zadajte adresu doručenia v Bratislave alebo zvoľte «Dohodnúť sa s manažérom»!",
-      empty_cat: "V tejto kategórii zatiaľ nie sú dostupné položky."
+      empty_cat: "V tejto kategórii zatiaľ nie sú dostupné položky.",
+      out_of_stock_msg: "Bohužiaľ, tento produkt sa práve vypredal. Zostáva na sklade:"
     }
   };
+
+  function formatToDDMMYYYY(isoDate) {
+    if (!isoDate || !isoDate.includes('-')) return isoDate;
+    const [y, m, d] = isoDate.split('-');
+    return `${d}-${m}-${y}`;
+  }
 
   function notifyAdminError(context, errorMsg) {
     const userInfo = (tg.initDataUnsafe && tg.initDataUnsafe.user)
@@ -589,11 +644,15 @@
       document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
     }
 
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('delivery-date').setAttribute('min', todayStr);
+
     try {
       const res = await fetch(`${SCRIPT_URL}?action=getCatalog`);
       const data = await res.json();
       if (data.status === 'ok') {
         catalog = data.items;
+        closedDates = data.closedDates || [];
         if (data.settings.box_price) boxPrice = Number(data.settings.box_price);
         if (data.settings.manager_username) {
           managerUsername = data.settings.manager_username.replace('@', '');
@@ -605,6 +664,50 @@
       }
     } catch (e) {
       notifyAdminError("initApp fetch", e.toString());
+    }
+  }
+
+  function validateSelectedDate() {
+    const dateInput = document.getElementById('delivery-date');
+    const formatted = formatToDDMMYYYY(dateInput.value);
+    if (formatted && closedDates.includes(formatted)) {
+      showPopup(i18n[lang].date_closed_err);
+      dateInput.value = '';
+    }
+  }
+
+  async function applyPromoCode() {
+    const input = document.getElementById('promo-input');
+    const statusEl = document.getElementById('promo-status');
+    const btn = document.getElementById('apply-promo-btn');
+    const code = input.value.trim().toUpperCase();
+
+    if (!code) return;
+
+    btn.disabled = true;
+    statusEl.className = 'promo-status';
+    statusEl.innerText = i18n[lang].promo_checking;
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=checkPromo&code=${encodeURIComponent(code)}`);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        appliedPromo = { code: data.code, type: data.type, value: Number(data.value) };
+        statusEl.className = 'promo-status ok';
+        statusEl.innerText = `✅ ${i18n[lang].promo_ok} (-${data.value}${data.type})`;
+        renderSummary();
+        updateTotal();
+      } else {
+        appliedPromo = null;
+        statusEl.className = 'promo-status err';
+        statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
+        renderSummary();
+        updateTotal();
+      }
+    } catch (e) {
+      notifyAdminError("applyPromoCode", e.toString());
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -702,13 +805,27 @@
     renderStep();
   }
 
-  function calcTotal() {
+  function calcSubtotal() {
     let sum = boxPrice;
     for (const [id, qty] of Object.entries(cart)) {
       const item = catalog.find(i => String(i.id) === String(id));
       if (item) sum += item.price * qty;
     }
     return sum;
+  }
+
+  function calcDiscount(subtotal) {
+    if (!appliedPromo) return 0;
+    if (appliedPromo.type === '%') {
+      return subtotal * (appliedPromo.value / 100);
+    }
+    return Math.min(subtotal, appliedPromo.value);
+  }
+
+  function calcTotal() {
+    const sub = calcSubtotal();
+    const disc = calcDiscount(sub);
+    return Math.max(0, sub - disc);
   }
 
   function updateTotal() {
@@ -726,6 +843,10 @@
         const name = getItemName(item);
         html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(item.price * qty).toFixed(2)} €</span></div>`;
       }
+    }
+    if (appliedPromo) {
+      const disc = calcDiscount(calcSubtotal());
+      html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${disc.toFixed(2)} €</span></div>`;
     }
     html += `<div class="summary-row total"><span>${i18n[lang].total_label}</span><span style="color:var(--gold)">${calcTotal().toFixed(2)} €</span></div>`;
     box.innerHTML = html;
@@ -751,7 +872,8 @@
     const rawPhone = document.getElementById('user-phone').value.trim();
     const cleanPhone = rawPhone.replace(/[\s\-()]/g, '');
     const username = document.getElementById('user-tg').value.trim();
-    const deliveryDate = document.getElementById('delivery-date').value;
+    const rawDeliveryDate = document.getElementById('delivery-date').value;
+    const formattedDeliveryDate = formatToDDMMYYYY(rawDeliveryDate);
     const cardText = document.getElementById('card-text').value.trim();
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
@@ -761,12 +883,16 @@
       return;
     }
 
-    if (!cleanPhone || !username || !deliveryDate) {
+    if (!cleanPhone || !username || !formattedDeliveryDate) {
       showPopup(i18n[lang].fill_required);
       return;
     }
 
-    // Жорстка перевірка номера: +421XXXXXXXXX або +380XXXXXXXXX (9 цифр після коду країни)
+    if (closedDates.includes(formattedDeliveryDate)) {
+      showPopup(i18n[lang].date_closed_err);
+      return;
+    }
+
     const phoneRegex = /^\+(421|380)\d{9}$/;
     if (!phoneRegex.test(cleanPhone)) {
       showPopup(i18n[lang].invalid_phone);
@@ -799,16 +925,21 @@
           deliveryInfo: deliveryInfo,
           username: username,
           phone: cleanPhone,
-          deliveryDate: deliveryDate,
+          deliveryDate: formattedDeliveryDate,
           items: orderedItems,
           cardText: cardText,
           wish: wish,
+          promoCode: appliedPromo ? appliedPromo.code : "",
           total: calcTotal().toFixed(2)
         })
       });
       const result = await response.json();
       if (result.status === 'ok') {
         showScreen('screen-success');
+      } else if (result.status === 'out_of_stock') {
+        const itemName = lang === 'sk' ? result.item_sk : (lang === 'ru' ? result.item_ru : result.item_ua);
+        showPopup(`${i18n[lang].out_of_stock_msg} ${itemName} (${result.available} шт.)`);
+        initApp();
       } else {
         notifyAdminError("Order submit server error", result.message);
         showPopup("Помилка при оформленні. Ми вже отримали сповіщення і скоро виправимо!");
@@ -825,11 +956,15 @@
   function resetAndHome() {
     cart = {};
     selectedTarget = "";
+    appliedPromo = null;
     setDeliveryMode('address');
+    document.getElementById('promo-input').value = '';
+    document.getElementById('promo-status').innerText = '';
     document.getElementById('user-address').value = '';
     document.getElementById('card-text').value = '';
     document.getElementById('special-wish').value = '';
     showScreen('screen-home');
+    initApp();
   }
 
   async function openTrackScreen() {
