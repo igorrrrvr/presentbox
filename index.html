@@ -275,7 +275,7 @@
         <div class="form-group">
           <label class="form-label" data-i18n="promo_label">🏷️ Промокод (якщо є)</label>
           <div class="promo-row">
-            <input type="text" id="promo-input" class="input" style="text-transform: uppercase;" data-i18n-placeholder="promo_ph" placeholder="Наприклад: LOVE10">
+            <input type="text" id="promo-input" class="input" style="text-transform: uppercase;" oninput="onPromoInputChange()" data-i18n-placeholder="promo_ph" placeholder="Наприклад: LOVE10">
             <button type="button" class="promo-btn" id="apply-promo-btn" onclick="applyPromoCode()" data-i18n="promo_apply">Застосувати</button>
           </div>
           <div id="promo-status" class="promo-status"></div>
@@ -354,6 +354,7 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
+  const LOCAL_CACHE_KEY = "box4you_local_catalog_v1";
 
   const tg = window.Telegram.WebApp;
   tg.expand();
@@ -368,6 +369,7 @@
   let cart = {};
   let currentStep = 1;
   let appliedPromo = null;
+  let isCheckingPromo = false;
 
   const i18n = {
     ua: {
@@ -582,6 +584,11 @@
     return `${d}-${m}-${y}`;
   }
 
+  // Шведське округлення до найближчих 0.05 € (19.12 -> 19.10, 19.13 -> 19.15)
+  function roundToFiveCents(val) {
+    return Math.round(val * 20) / 20;
+  }
+
   function notifyAdminError(context, errorMsg) {
     const userInfo = (tg.initDataUnsafe && tg.initDataUnsafe.user)
       ? `@${tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.id}`
@@ -639,6 +646,21 @@
     return item.name_ua;
   }
 
+  function applyCatalogData(data) {
+    catalog = data.items || [];
+    closedDates = data.closedDates || [];
+    if (data.settings && data.settings.box_price) boxPrice = Number(data.settings.box_price);
+    if (data.settings && data.settings.manager_username) {
+      managerUsername = data.settings.manager_username.replace('@', '');
+      document.getElementById('manager-link').href = `https://t.me/${managerUsername}`;
+    }
+    updateTotal();
+    if (document.getElementById('screen-builder').classList.contains('active') && catalog.length > 0) {
+      document.getElementById('builder-loading').style.display = 'none';
+      renderStep();
+    }
+  }
+
   async function initApp() {
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
       document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
@@ -647,18 +669,23 @@
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('delivery-date').setAttribute('min', todayStr);
 
+    // 1. Миттєво піднімаємо кеш із пам'яті телефона (0 мс)
+    try {
+      const savedCache = localStorage.getItem(LOCAL_CACHE_KEY);
+      if (savedCache) {
+        applyCatalogData(JSON.parse(savedCache));
+      }
+    } catch (e) {}
+
+    // 2. У фоні підтягуємо свіжі залишки із сервера
     try {
       const res = await fetch(`${SCRIPT_URL}?action=getCatalog`);
       const data = await res.json();
       if (data.status === 'ok') {
-        catalog = data.items;
-        closedDates = data.closedDates || [];
-        if (data.settings.box_price) boxPrice = Number(data.settings.box_price);
-        if (data.settings.manager_username) {
-          managerUsername = data.settings.manager_username.replace('@', '');
-          document.getElementById('manager-link').href = `https://t.me/${managerUsername}`;
-        }
-        updateTotal();
+        applyCatalogData(data);
+        try {
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data));
+        } catch (e) {}
       } else {
         notifyAdminError("initApp getCatalog", data.message);
       }
@@ -676,15 +703,28 @@
     }
   }
 
+  function onPromoInputChange() {
+    const val = document.getElementById('promo-input').value.trim().toUpperCase();
+    if (appliedPromo && appliedPromo.code !== val) {
+      appliedPromo = null;
+      document.getElementById('promo-status').innerText = '';
+      renderSummary();
+      updateTotal();
+    }
+  }
+
   async function applyPromoCode() {
     const input = document.getElementById('promo-input');
     const statusEl = document.getElementById('promo-status');
-    const btn = document.getElementById('apply-promo-btn');
+    const applyBtn = document.getElementById('apply-promo-btn');
+    const submitBtn = document.getElementById('next-step-btn');
     const code = input.value.trim().toUpperCase();
 
-    if (!code) return;
+    if (!code) return false;
 
-    btn.disabled = true;
+    isCheckingPromo = true;
+    applyBtn.disabled = true;
+    if (currentStep === 4) submitBtn.disabled = true;
     statusEl.className = 'promo-status';
     statusEl.innerText = i18n[lang].promo_checking;
 
@@ -697,17 +737,22 @@
         statusEl.innerText = `✅ ${i18n[lang].promo_ok} (-${data.value}${data.type})`;
         renderSummary();
         updateTotal();
+        return true;
       } else {
         appliedPromo = null;
         statusEl.className = 'promo-status err';
         statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
         renderSummary();
         updateTotal();
+        return false;
       }
     } catch (e) {
       notifyAdminError("applyPromoCode", e.toString());
+      return false;
     } finally {
-      btn.disabled = false;
+      isCheckingPromo = false;
+      applyBtn.disabled = false;
+      if (currentStep === 4) submitBtn.disabled = false;
     }
   }
 
@@ -814,18 +859,20 @@
     return sum;
   }
 
-  function calcDiscount(subtotal) {
-    if (!appliedPromo) return 0;
-    if (appliedPromo.type === '%') {
-      return subtotal * (appliedPromo.value / 100);
-    }
-    return Math.min(subtotal, appliedPromo.value);
-  }
-
   function calcTotal() {
     const sub = calcSubtotal();
-    const disc = calcDiscount(sub);
-    return Math.max(0, sub - disc);
+    if (!appliedPromo) return sub;
+    const rawDiscount = (appliedPromo.type === '%')
+      ? sub * (appliedPromo.value / 100)
+      : Math.min(sub, appliedPromo.value);
+    const rawFinal = Math.max(0, sub - rawDiscount);
+    return roundToFiveCents(rawFinal);
+  }
+
+  function calcEffectiveDiscount() {
+    const sub = calcSubtotal();
+    const finalSum = calcTotal();
+    return Math.max(0, Number((sub - finalSum).toFixed(2)));
   }
 
   function updateTotal() {
@@ -845,7 +892,7 @@
       }
     }
     if (appliedPromo) {
-      const disc = calcDiscount(calcSubtotal());
+      const disc = calcEffectiveDiscount();
       html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${disc.toFixed(2)} €</span></div>`;
     }
     html += `<div class="summary-row total"><span>${i18n[lang].total_label}</span><span style="color:var(--gold)">${calcTotal().toFixed(2)} €</span></div>`;
@@ -867,6 +914,17 @@
       renderStep();
       window.scrollTo(0, 0);
       return;
+    }
+
+    if (isCheckingPromo) return;
+
+    // Якщо клієнт ввів промокод у поле, але забув натиснути "Застосувати" — перевіряємо автоматично перед відправкою
+    const rawPromoCode = document.getElementById('promo-input').value.trim().toUpperCase();
+    if (rawPromoCode && (!appliedPromo || appliedPromo.code !== rawPromoCode)) {
+      const promoValid = await applyPromoCode();
+      if (!promoValid) {
+        return; // Зупиняємо відправку, щоб клієнт бачив повідомлення, що код недійсний
+      }
     }
 
     const rawPhone = document.getElementById('user-phone').value.trim();
@@ -935,8 +993,10 @@
       });
       const result = await response.json();
       if (result.status === 'ok') {
+        try { localStorage.removeItem(LOCAL_CACHE_KEY); } catch (e) {}
         showScreen('screen-success');
       } else if (result.status === 'out_of_stock') {
+        try { localStorage.removeItem(LOCAL_CACHE_KEY); } catch (e) {}
         const itemName = lang === 'sk' ? result.item_sk : (lang === 'ru' ? result.item_ru : result.item_ua);
         showPopup(`${i18n[lang].out_of_stock_msg} ${itemName} (${result.available} шт.)`);
         initApp();
