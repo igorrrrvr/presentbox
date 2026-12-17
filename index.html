@@ -395,7 +395,7 @@
       step3_s: "Оберіть листівку та додайте текст привітання",
       card_label: "Текст для підпису листівки (необов'язково)",
       card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
-      checkout_title: "Крок 4: Оформлення",
+      checkout_title: "Оформлення замовлення",
       checkout_sub: "Перевірте склад боксу та заповніть контакти",
       promo_label: "🏷️ Промокод (якщо є)",
       promo_ph: "Наприклад: LOVE10",
@@ -463,7 +463,7 @@
       step3_s: "Выберите открытку и добавьте текст поздравления",
       card_label: "Текст для подписи открытки (необязательно)",
       card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
-      checkout_title: "Шаг 4: Оформление",
+      checkout_title: "Оформление заказа",
       checkout_sub: "Проверьте состав бокса и заполните контакты",
       promo_label: "🏷️ Промокод (если есть)",
       promo_ph: "Например: LOVE10",
@@ -531,7 +531,7 @@
       step3_s: "Vyberte kartičku a pridajte text venovania",
       card_label: "Text na kartičku (voliteľné)",
       card_ph: "Napíšte milé slová, ktoré vpíšeme do kartičky...",
-      checkout_title: "Krok 4: Dokončenie objednávky",
+      checkout_title: "Dokončenie objednávky",
       checkout_sub: "Skontrolujte obsah boxu a vyplňte kontakty",
       promo_label: "🏷️ Promo kód (ak máte)",
       promo_ph: "Napríklad: LOVE10",
@@ -584,7 +584,6 @@
     return `${d}-${m}-${y}`;
   }
 
-  // Шведське округлення до найближчих 0.05 € (19.12 -> 19.10, 19.13 -> 19.15)
   function roundToFiveCents(val) {
     return Math.round(val * 20) / 20;
   }
@@ -646,6 +645,17 @@
     return item.name_ua;
   }
 
+  // Перевірка, чи є хоча б одна доступна листівка для обраного отримувача
+  function hasCardsInStock() {
+    return catalog.some(item => {
+      const isCard = item.category === 'Листівки';
+      const hasStock = Number(item.stock) > 0;
+      const t = (item.target || "Для обох").toLowerCase();
+      const matchTarget = !selectedTarget || (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
+      return isCard && hasStock && matchTarget;
+    });
+  }
+
   function applyCatalogData(data) {
     catalog = data.items || [];
     closedDates = data.closedDates || [];
@@ -657,6 +667,10 @@
     updateTotal();
     if (document.getElementById('screen-builder').classList.contains('active') && catalog.length > 0) {
       document.getElementById('builder-loading').style.display = 'none';
+      if (currentStep === 3 && !hasCardsInStock()) {
+        currentStep = 4;
+        document.getElementById('card-text').value = '';
+      }
       renderStep();
     }
   }
@@ -669,7 +683,6 @@
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('delivery-date').setAttribute('min', todayStr);
 
-    // 1. Миттєво піднімаємо кеш із пам'яті телефона (0 мс)
     try {
       const savedCache = localStorage.getItem(LOCAL_CACHE_KEY);
       if (savedCache) {
@@ -677,7 +690,6 @@
       }
     } catch (e) {}
 
-    // 2. У фоні підтягуємо свіжі залишки із сервера
     try {
       const res = await fetch(`${SCRIPT_URL}?action=getCatalog`);
       const data = await res.json();
@@ -780,8 +792,16 @@
     const cardBlock = document.getElementById('card-text-block');
     const nextBtn = document.getElementById('next-step-btn');
 
+    const cardsAvailable = hasCardsInStock();
+    if (currentStep === 3 && !cardsAvailable) {
+      currentStep = 4;
+      document.getElementById('card-text').value = '';
+    }
+
+    const totalSteps = cardsAvailable ? 4 : 3;
+    const displayStep = (!cardsAvailable && currentStep === 4) ? 3 : currentStep;
     const stepPrefix = lang === 'sk' ? 'Krok' : (lang === 'ru' ? 'Шаг' : 'Крок');
-    document.getElementById('step-indicator').innerText = `${stepPrefix} ${currentStep} / 4`;
+    document.getElementById('step-indicator').innerText = `${stepPrefix} ${displayStep} / ${totalSteps}`;
 
     if (currentStep <= 3) {
       itemsDiv.style.display = 'block';
@@ -900,6 +920,11 @@
   }
 
   function prevStep() {
+    if (currentStep === 4 && !hasCardsInStock()) {
+      currentStep = 2;
+      renderStep();
+      return;
+    }
     if (currentStep > 1) {
       currentStep--;
       renderStep();
@@ -910,7 +935,12 @@
 
   async function nextStep() {
     if (currentStep < 4) {
-      currentStep++;
+      if (currentStep === 2 && !hasCardsInStock()) {
+        document.getElementById('card-text').value = '';
+        currentStep = 4;
+      } else {
+        currentStep++;
+      }
       renderStep();
       window.scrollTo(0, 0);
       return;
@@ -918,12 +948,11 @@
 
     if (isCheckingPromo) return;
 
-    // Якщо клієнт ввів промокод у поле, але забув натиснути "Застосувати" — перевіряємо автоматично перед відправкою
     const rawPromoCode = document.getElementById('promo-input').value.trim().toUpperCase();
     if (rawPromoCode && (!appliedPromo || appliedPromo.code !== rawPromoCode)) {
       const promoValid = await applyPromoCode();
       if (!promoValid) {
-        return; // Зупиняємо відправку, щоб клієнт бачив повідомлення, що код недійсний
+        return;
       }
     }
 
@@ -932,7 +961,7 @@
     const username = document.getElementById('user-tg').value.trim();
     const rawDeliveryDate = document.getElementById('delivery-date').value;
     const formattedDeliveryDate = formatToDDMMYYYY(rawDeliveryDate);
-    const cardText = document.getElementById('card-text').value.trim();
+    const cardText = hasCardsInStock() ? document.getElementById('card-text').value.trim() : "";
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
 
