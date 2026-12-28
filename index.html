@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #0d0d0f;
-      --card: #18181c;
+      --card: rgba(24, 24, 28, 0.84);
       --card-border: #2a2a32;
       --gold: #d4af37;
       --gold-hover: #e5c148;
@@ -20,7 +20,16 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(225, 29, 72, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.18), transparent 40%),
+        linear-gradient(180deg, #140d12 0%, #0d0d10 60%, #110d0f 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
 
     .header {
       display: flex; justify-content: space-between; align-items: center;
@@ -47,7 +56,7 @@
     .hero {
       text-align: center; padding: 28px 18px; margin-bottom: 24px;
       background: radial-gradient(circle at top, rgba(212, 175, 55, 0.15), transparent 70%), var(--card);
-      border: 1px solid var(--card-border); border-radius: 24px;
+      border: 1px solid var(--card-border); border-radius: 24px; backdrop-filter: blur(10px);
     }
     .hero-badge {
       display: inline-block; padding: 4px 12px; border-radius: 20px;
@@ -61,7 +70,7 @@
       width: 100%; padding: 16px 20px; border-radius: var(--radius); border: 1px solid var(--card-border);
       background: var(--card); color: var(--text); font-size: 16px; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; cursor: pointer; transition: 0.2s; text-decoration: none;
+      margin-bottom: 12px; cursor: pointer; transition: 0.2s; text-decoration: none; backdrop-filter: blur(10px);
     }
     .menu-btn:active { transform: scale(0.98); }
     .menu-btn.primary {
@@ -74,7 +83,7 @@
     .target-card {
       background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
       padding: 28px 16px; text-align: center; cursor: pointer; transition: 0.2s;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px; backdrop-filter: blur(10px);
     }
     .target-card:hover, .target-card:active {
       border-color: var(--gold); background: rgba(212, 175, 55, 0.08); transform: translateY(-2px);
@@ -92,7 +101,7 @@
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .item-card {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; backdrop-filter: blur(10px);
     }
     .item-card.selected { border-color: var(--gold); background: rgba(212, 175, 55, 0.06); }
     .item-img {
@@ -120,6 +129,7 @@
     }
     .input:focus, .textarea:focus { border-color: var(--gold); }
     .textarea { resize: vertical; min-height: 80px; }
+    .card-counter { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
 
     .promo-row { display: flex; gap: 8px; }
     .promo-btn {
@@ -149,7 +159,7 @@
 
     .summary-box {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 18px; font-size: 14px;
+      padding: 16px; margin-bottom: 18px; font-size: 14px; backdrop-filter: blur(10px);
     }
     .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); }
     .summary-row.discount { color: var(--green); font-weight: 600; }
@@ -170,11 +180,11 @@
 
     .status-card {
       background: var(--card); border: 1px solid var(--gold); border-radius: var(--radius);
-      padding: 20px; text-align: center; margin-top: 16px;
+      padding: 20px; text-align: center; margin-top: 16px; backdrop-filter: blur(10px);
     }
     .order-history-card {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 12px; text-align: left;
+      padding: 16px; margin-bottom: 12px; text-align: left; backdrop-filter: blur(10px);
     }
     .order-history-top {
       display: flex; justify-content: space-between; align-items: center;
@@ -204,7 +214,7 @@
       <div class="hero">
         <div class="hero-badge" data-i18n="badge">14 Лютого • Bratislava</div>
         <h1 data-i18n="hero_title">Ідеальний бокс для особливої людини</h1>
-        <p data-i18n="hero_sub">Збери унікальний подарунок у фірмовій чорній коробці за 1 хвилину</p>
+        <p data-i18n="hero_sub">Збери унікальний подарунок у фірмовій білій коробці за 1 хвилину</p>
       </div>
 
       <button class="menu-btn primary" onclick="showScreen('screen-target')">
@@ -233,7 +243,7 @@
 
       <div class="target-grid">
         <div class="target-card" onclick="selectTarget('Для нього')">
-          <div class="target-emoji">🖤</div>
+          <div class="target-emoji">🤍</div>
           <div class="target-title" data-i18n="for_him">Для нього</div>
           <div class="target-sub" data-i18n="for_him_sub">Стильні аксесуари та улюблені солодощі</div>
         </div>
@@ -260,7 +270,8 @@
         <p class="step-sub" id="step-sub">Оберіть бажані позиції для наповнення</p>
         <div id="card-text-block" class="form-group" style="display:none; margin-top: 14px;">
           <label class="form-label" data-i18n="card_label">Текст для підпису листівки (необов'язково)</label>
-          <textarea id="card-text" class="textarea" data-i18n-placeholder="card_ph" placeholder="Напишіть теплі слова, які ми впишемо в листівку..."></textarea>
+          <textarea id="card-text" class="textarea" maxlength="180" oninput="updateCardCounter()" data-i18n-placeholder="card_ph" placeholder="Напишіть теплі слова, які ми впишемо в листівку..."></textarea>
+          <div id="card-counter" class="card-counter">0 / 180</div>
         </div>
         <div class="grid" id="items-grid"></div>
       </div>
@@ -322,7 +333,7 @@
     <!-- ЕКРАН 3: УСПІШНЕ ЗАМОВЛЕННЯ -->
     <div id="screen-success" class="screen">
       <div class="status-card">
-        <div style="font-size: 48px; margin-bottom: 12px;">🖤</div>
+        <div style="font-size: 48px; margin-bottom: 12px;">🤍</div>
         <h2 style="margin-bottom: 10px;" data-i18n="success_title">Замовлення успішно прийняте!</h2>
         <p style="color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;" data-i18n="success_note">
           Чекайте повідомлення від менеджера для підтвердження замовлення. Номер замовлення та вся інформація прийдуть вам у чат з ботом за декілька секунд.
@@ -354,7 +365,7 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
-  const LOCAL_CACHE_KEY = "box4you_local_catalog_v1";
+  const LOCAL_CACHE_KEY = "box4you_local_catalog_v2";
 
   const tg = window.Telegram.WebApp;
   tg.expand();
@@ -375,7 +386,7 @@
     ua: {
       badge: "14 Лютого • Bratislava",
       hero_title: "Ідеальний бокс для особливої людини",
-      hero_sub: "Збери унікальний подарунок у фірмовій чорній коробці за 1 хвилину",
+      hero_sub: "Збери унікальний подарунок у фірмовій білій коробці за 1 хвилину",
       btn_create: "Створити нове замовлення",
       btn_track: "Відстежити замовлення",
       btn_manager: "Зв'язатися з менеджером",
@@ -392,7 +403,7 @@
       step2_t: "Крок 2: Додатки",
       step2_s: "Браслети, кулони та приємні дрібниці",
       step3_t: "Крок 3: Листівка",
-      step3_s: "Оберіть листівку та додайте текст привітання",
+      step3_s: "Оберіть листівку (бонус) та додайте текст привітання",
       card_label: "Текст для підпису листівки (необов'язково)",
       card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
       checkout_title: "Оформлення замовлення",
@@ -403,6 +414,8 @@
       promo_checking: "Перевірка...",
       promo_ok: "Промокод активовано!",
       promo_invalid: "Промокод не знайдено або вичерпано ліміт.",
+      promo_expired: "Термін дії промокоду закінчився.",
+      promo_min_order: "Мінімальна сума замовлення для цього промокоду:",
       discount_row: "Знижка за промокодом:",
       free_delivery_note: "Безкоштовна доставка на адресу в межах Братислави!",
       delivery_method_label: "Спосіб отримання *",
@@ -420,7 +433,7 @@
       submit: "Оформити замовлення",
       sending: "Оформлення...",
       add: "+ Додати",
-      base_box: "Фірмова чорна коробка",
+      base_box: "Фірмова біла коробка",
       target_summary: "Для кого:",
       target_him_val: "Для нього",
       target_her_val: "Для неї",
@@ -443,7 +456,7 @@
     ru: {
       badge: "14 Февраля • Bratislava",
       hero_title: "Идеальный бокс для особенного человека",
-      hero_sub: "Собери уникальный подарок в фирменной чёрной коробке за 1 минуту",
+      hero_sub: "Собери уникальный подарок в фирменной белой коробке за 1 минуту",
       btn_create: "Создать новый заказ",
       btn_track: "Отследить заказ",
       btn_manager: "Связаться с менеджером",
@@ -460,7 +473,7 @@
       step2_t: "Шаг 2: Дополнения",
       step2_s: "Браслеты, кулоны и приятные мелочи",
       step3_t: "Шаг 3: Открытка",
-      step3_s: "Выберите открытку и добавьте текст поздравления",
+      step3_s: "Выберите открытку (бонус) и добавьте текст поздравления",
       card_label: "Текст для подписи открытки (необязательно)",
       card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
       checkout_title: "Оформление заказа",
@@ -471,6 +484,8 @@
       promo_checking: "Проверка...",
       promo_ok: "Промокод активирован!",
       promo_invalid: "Промокод не найден или исчерпан лимит.",
+      promo_expired: "Срок действия промокода истёк.",
+      promo_min_order: "Минимальная сумма заказа для этого промокода:",
       discount_row: "Скидка по промокоду:",
       free_delivery_note: "Бесплатная доставка по адресу в пределах Братиславы!",
       delivery_method_label: "Способ получения *",
@@ -488,7 +503,7 @@
       submit: "Оформить заказ",
       sending: "Оформление...",
       add: "+ Добавить",
-      base_box: "Фирменная чёрная коробка",
+      base_box: "Фирменная белая коробка",
       target_summary: "Для кого:",
       target_him_val: "Для него",
       target_her_val: "Для неё",
@@ -511,7 +526,7 @@
     sk: {
       badge: "14. Február • Bratislava",
       hero_title: "Ideálny darčekový box pre výnimočnú osobu",
-      hero_sub: "Vyskladajte jedinečný darček v čiernom boxe za 1 minútu",
+      hero_sub: "Vyskladajte jedinečný darček v bielom boxe za 1 minútu",
       btn_create: "Vytvoriť novú objednávku",
       btn_track: "Sledovať objednávku",
       btn_manager: "Kontaktovať manažéra",
@@ -528,7 +543,7 @@
       step2_t: "Krok 2: Doplnky",
       step2_s: "Náramky, prívesky a milé drobnosti",
       step3_t: "Krok 3: Kartička",
-      step3_s: "Vyberte kartičku a pridajte text venovania",
+      step3_s: "Vyberte kartičku (bonus) a pridajte text venovania",
       card_label: "Text na kartičku (voliteľné)",
       card_ph: "Napíšte milé slová, ktoré vpíšeme do kartičky...",
       checkout_title: "Dokončenie objednávky",
@@ -539,6 +554,8 @@
       promo_checking: "Overujem...",
       promo_ok: "Promo kód bol aktivovaný!",
       promo_invalid: "Promo kód neexistuje alebo bol vyčerpaný.",
+      promo_expired: "Platnosť promo kódu vypršala.",
+      promo_min_order: "Minimálna suma objednávky pre tento promo kód:",
       discount_row: "Zľava s promo kódom:",
       free_delivery_note: "Doručenie na adresu v rámci Bratislavy zdarma!",
       delivery_method_label: "Spôsob doručenia *",
@@ -556,7 +573,7 @@
       submit: "Objednať",
       sending: "Odosielam...",
       add: "+ Pridať",
-      base_box: "Čierny darčekový box",
+      base_box: "Biely darčekový box",
       target_summary: "Pre koho:",
       target_him_val: "Pre neho",
       target_her_val: "Pre ňu",
@@ -586,6 +603,12 @@
 
   function roundToFiveCents(val) {
     return Math.round(val * 20) / 20;
+  }
+
+  function updateCardCounter() {
+    const el = document.getElementById('card-text');
+    const counter = document.getElementById('card-counter');
+    if (el && counter) counter.textContent = `${el.value.length} / 180`;
   }
 
   function notifyAdminError(context, errorMsg) {
@@ -645,7 +668,6 @@
     return item.name_ua;
   }
 
-  // Перевірка, чи є хоча б одна доступна листівка для обраного отримувача
   function hasCardsInStock() {
     return catalog.some(item => {
       const isCard = item.category === 'Листівки';
@@ -669,13 +691,16 @@
       document.getElementById('builder-loading').style.display = 'none';
       if (currentStep === 3 && !hasCardsInStock()) {
         currentStep = 4;
-        document.getElementById('card-text').value = '';
       }
       renderStep();
     }
   }
 
   async function initApp() {
+    const tgLang = (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code || "").toLowerCase();
+    if (tgLang.startsWith("sk")) setLang('sk');
+    else if (tgLang.startsWith("ru")) setLang('ru');
+
     if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
       document.getElementById('user-tg').value = '@' + tg.initDataUnsafe.user.username;
     }
@@ -734,6 +759,7 @@
 
     if (!code) return false;
 
+    const subtotal = calcSubtotal();
     isCheckingPromo = true;
     applyBtn.disabled = true;
     if (currentStep === 4) submitBtn.disabled = true;
@@ -741,10 +767,16 @@
     statusEl.innerText = i18n[lang].promo_checking;
 
     try {
-      const res = await fetch(`${SCRIPT_URL}?action=checkPromo&code=${encodeURIComponent(code)}`);
+      const res = await fetch(`${SCRIPT_URL}?action=checkPromo&code=${encodeURIComponent(code)}&subtotal=${encodeURIComponent(subtotal)}`);
       const data = await res.json();
       if (data.status === 'ok') {
-        appliedPromo = { code: data.code, type: data.type, value: Number(data.value) };
+        appliedPromo = {
+          code: data.code,
+          type: data.type,
+          value: Number(data.value),
+          minOrder: Number(data.minOrder || 0),
+          maxDiscount: Number(data.maxDiscount || 0)
+        };
         statusEl.className = 'promo-status ok';
         statusEl.innerText = `✅ ${i18n[lang].promo_ok} (-${data.value}${data.type})`;
         renderSummary();
@@ -753,7 +785,9 @@
       } else {
         appliedPromo = null;
         statusEl.className = 'promo-status err';
-        statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
+        if (data.reason === 'expired') statusEl.innerText = `❌ ${i18n[lang].promo_expired}`;
+        else if (data.reason === 'min_order') statusEl.innerText = `❌ ${i18n[lang].promo_min_order} ${Number(data.minOrder).toFixed(2)} €`;
+        else statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
         renderSummary();
         updateTotal();
         return false;
@@ -795,7 +829,6 @@
     const cardsAvailable = hasCardsInStock();
     if (currentStep === 3 && !cardsAvailable) {
       currentStep = 4;
-      document.getElementById('card-text').value = '';
     }
 
     const totalSteps = cardsAvailable ? 4 : 3;
@@ -812,6 +845,7 @@
       document.getElementById('step-title').innerText = i18n[lang][`step${currentStep}_t`];
       document.getElementById('step-sub').innerText = i18n[lang][`step${currentStep}_s`];
       cardBlock.style.display = (currentStep === 3) ? 'block' : 'none';
+      updateCardCounter();
 
       const grid = document.getElementById('items-grid');
       grid.innerHTML = '';
@@ -847,7 +881,7 @@
             <div>
               ${imgHtml}
               <div class="item-name">${name}</div>
-              <div class="item-price">${item.price.toFixed(2)} €</div>
+              <div class="item-price">${Number(item.price).toFixed(2)} €</div>
             </div>
             ${btnHtml}
           </div>
@@ -874,7 +908,7 @@
     let sum = boxPrice;
     for (const [id, qty] of Object.entries(cart)) {
       const item = catalog.find(i => String(i.id) === String(id));
-      if (item) sum += item.price * qty;
+      if (item) sum += Number(item.price) * qty;
     }
     return sum;
   }
@@ -882,9 +916,16 @@
   function calcTotal() {
     const sub = calcSubtotal();
     if (!appliedPromo) return sub;
-    const rawDiscount = (appliedPromo.type === '%')
+    if (appliedPromo.minOrder > 0 && sub < appliedPromo.minOrder) return sub;
+
+    let rawDiscount = (appliedPromo.type === '%')
       ? sub * (appliedPromo.value / 100)
       : Math.min(sub, appliedPromo.value);
+
+    if (appliedPromo.maxDiscount > 0) {
+      rawDiscount = Math.min(rawDiscount, appliedPromo.maxDiscount);
+    }
+
     const rawFinal = Math.max(0, sub - rawDiscount);
     return roundToFiveCents(rawFinal);
   }
@@ -908,7 +949,7 @@
       const item = catalog.find(i => String(i.id) === String(id));
       if (item) {
         const name = getItemName(item);
-        html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(item.price * qty).toFixed(2)} €</span></div>`;
+        html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(Number(item.price) * qty).toFixed(2)} €</span></div>`;
       }
     }
     if (appliedPromo) {
@@ -936,7 +977,6 @@
   async function nextStep() {
     if (currentStep < 4) {
       if (currentStep === 2 && !hasCardsInStock()) {
-        document.getElementById('card-text').value = '';
         currentStep = 4;
       } else {
         currentStep++;
@@ -951,9 +991,10 @@
     const rawPromoCode = document.getElementById('promo-input').value.trim().toUpperCase();
     if (rawPromoCode && (!appliedPromo || appliedPromo.code !== rawPromoCode)) {
       const promoValid = await applyPromoCode();
-      if (!promoValid) {
-        return;
-      }
+      if (!promoValid) return;
+    } else if (appliedPromo && appliedPromo.minOrder > 0 && calcSubtotal() < appliedPromo.minOrder) {
+      showPopup(`${i18n[lang].promo_min_order} ${appliedPromo.minOrder.toFixed(2)} €`);
+      return;
     }
 
     const rawPhone = document.getElementById('user-phone').value.trim();
@@ -961,7 +1002,7 @@
     const username = document.getElementById('user-tg').value.trim();
     const rawDeliveryDate = document.getElementById('delivery-date').value;
     const formattedDeliveryDate = formatToDDMMYYYY(rawDeliveryDate);
-    const cardText = hasCardsInStock() ? document.getElementById('card-text').value.trim() : "";
+    const cardText = document.getElementById('card-text').value.trim().substring(0, 180);
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
 
@@ -1051,6 +1092,7 @@
     document.getElementById('promo-status').innerText = '';
     document.getElementById('user-address').value = '';
     document.getElementById('card-text').value = '';
+    updateCardCounter();
     document.getElementById('special-wish').value = '';
     showScreen('screen-home');
     initApp();
