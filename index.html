@@ -104,6 +104,78 @@
     .step-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
     .step-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 
+    /* Блок вибору смаків рідин */
+    .flavor-group-card {
+      background: var(--card); border: 1px solid rgba(230, 190, 88, 0.35); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 16px; backdrop-filter: blur(10px);
+    }
+    .flavor-group-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .flavor-group-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .flavor-group-price { font-size: 14px; font-weight: 700; color: var(--gold); }
+    .flavor-open-btn {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--gold);
+      background: rgba(230, 190, 88, 0.14); color: var(--gold); font-weight: 700; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .selected-flavors-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .selected-flavor-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px;
+    }
+    .selected-flavor-name { font-weight: 600; color: var(--text); flex: 1; }
+    .mini-qty {
+      display: flex; align-items: center; gap: 8px; background: var(--gold);
+      color: #1a0d14; border-radius: 8px; padding: 2px 8px; font-weight: 700;
+    }
+    .mini-qty button {
+      background: none; border: none; color: #1a0d14; font-size: 16px; font-weight: 800; cursor: pointer; width: 18px;
+    }
+
+    /* Модалка вибору смаків */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10, 4, 8, 0.78); backdrop-filter: blur(6px);
+      z-index: 100; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 82vh; background: #1e0f19;
+      border-top: 1px solid rgba(251, 113, 133, 0.35); border-radius: 22px 22px 0 0;
+      padding: 18px 18px 24px; display: flex; flex-direction: column; animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08); border: none; color: var(--text);
+      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    }
+    .flavor-search {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    .flavor-search:focus { border-color: var(--gold); }
+    .flavor-list {
+      overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
+    }
+    .flavor-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-border);
+    }
+    .flavor-row.active { border-color: var(--gold); background: rgba(230, 190, 88, 0.12); }
+    .flavor-row-info { flex: 1; }
+    .flavor-row-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .flavor-row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .modal-done-btn {
+      margin-top: 12px; width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #f3ce6b 0%, #d4af37 100%); color: #1a0d14;
+      font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .item-card {
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
@@ -144,9 +216,13 @@
       font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
     }
     .promo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .promo-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
+    .promo-status { font-size: 12px; margin-top: 6px; font-weight: 600; line-height: 1.4; }
     .promo-status.ok { color: var(--green); }
     .promo-status.err { color: var(--accent); }
+    .promo-warn-box {
+      background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 10px; line-height: 1.4;
+    }
 
     .delivery-badge {
       background: rgba(230, 190, 88, 0.14); border: 1px solid rgba(230, 190, 88, 0.38);
@@ -167,7 +243,7 @@
       background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
       padding: 16px; margin-bottom: 18px; font-size: 14px; backdrop-filter: blur(10px);
     }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); gap: 12px; }
     .summary-row.discount { color: var(--green); font-weight: 600; }
     .summary-row.total { border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px; color: var(--text); font-weight: 700; font-size: 16px; }
 
@@ -280,6 +356,7 @@
           <textarea id="card-text" class="textarea" maxlength="180" oninput="updateCardCounter()" data-i18n-placeholder="card_ph" placeholder="Напишіть теплі слова, які ми впишемо в листівку..."></textarea>
           <div id="card-counter" class="card-counter">0 / 180</div>
         </div>
+        <div id="flavor-group-container"></div>
         <div class="grid" id="items-grid"></div>
       </div>
 
@@ -361,6 +438,19 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ВИБОРУ СМАКУ РІДИН -->
+  <div id="flavor-modal" class="modal-backdrop" onclick="closeFlavorModalOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="flavor-modal-title">Обрати смак</div>
+        <button type="button" class="modal-close" onclick="closeFlavorModal()">✕</button>
+      </div>
+      <input type="text" id="flavor-search-input" class="flavor-search" oninput="renderFlavorModalList()" data-i18n-placeholder="flavor_search_ph" placeholder="Пошук смаку (напр. Apple, Cola, Peach)...">
+      <div class="flavor-list" id="flavor-modal-list"></div>
+      <button type="button" class="modal-done-btn" onclick="closeFlavorModal()" data-i18n="flavor_done">Готово</button>
+    </div>
+  </div>
+
   <!-- НИЖНЯ ПАНЕЛЬ КОНСТРУКТОРА -->
   <div id="bottom-bar" class="bottom-bar" style="display:none;">
     <div>
@@ -373,6 +463,8 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
   const LOCAL_CACHE_KEY = "box4you_local_catalog_v2";
+  // Префікси назв товарів у категорії "Додатки", які групуються в селектор смаків
+  const FLAVOR_PREFIXES = ["ELFLIQ", "РІДИНА", "ЖИЖА", "LIQUID"];
 
   const tg = window.Telegram.WebApp;
   tg.expand();
@@ -408,9 +500,15 @@
       step1_t: "Крок 1: Солодощі",
       step1_s: "Оберіть улюблені солодощі для боксу",
       step2_t: "Крок 2: Додатки",
-      step2_s: "Браслети, кулони та приємні дрібниці",
+      step2_s: "Браслети, кулони, рідини та приємні дрібниці",
       step3_t: "Крок 3: Листівка",
       step3_s: "Оберіть листівку (бонус) та додайте текст привітання",
+      flavor_card_title: "💧 Рідини для подів",
+      flavor_btn_choose: "Обрати смак",
+      flavor_search_ph: "Пошук смаку (напр. Apple, Cola, Peach)...",
+      flavor_done: "Готово",
+      flavor_not_found: "Смак не знайдено",
+      flavor_in_stock: "В наявності:",
       card_label: "Текст для підпису листівки (необов'язково)",
       card_ph: "Напишіть теплі слова, які ми впишемо в листівку...",
       checkout_title: "Оформлення замовлення",
@@ -422,7 +520,8 @@
       promo_ok: "Промокод активовано!",
       promo_invalid: "Промокод не знайдено або вичерпано ліміт.",
       promo_expired: "Термін дії промокоду закінчився.",
-      promo_min_order: "Мінімальна сума замовлення для цього промокоду:",
+      promo_min_order: "Мінімальна сума замовлення за цим промокодом становить",
+      promo_need_more: "Додайте ще товарів на",
       discount_row: "Знижка за промокодом:",
       free_delivery_note: "Безкоштовна доставка на адресу в межах Братислави!",
       delivery_method_label: "Спосіб отримання *",
@@ -478,9 +577,15 @@
       step1_t: "Шаг 1: Сладости",
       step1_s: "Выберите любимые сладости для бокса",
       step2_t: "Шаг 2: Дополнения",
-      step2_s: "Браслеты, кулоны и приятные мелочи",
+      step2_s: "Браслеты, кулоны, жидкости и приятные мелочи",
       step3_t: "Шаг 3: Открытка",
       step3_s: "Выберите открытку (бонус) и добавьте текст поздравления",
+      flavor_card_title: "💧 Жидкости для подов",
+      flavor_btn_choose: "Выбрать вкус",
+      flavor_search_ph: "Поиск вкуса (напр. Apple, Cola, Peach)...",
+      flavor_done: "Готово",
+      flavor_not_found: "Вкус не найден",
+      flavor_in_stock: "В наличии:",
       card_label: "Текст для подписи открытки (необязательно)",
       card_ph: "Напишите тёплые слова, которые мы впишем в открытку...",
       checkout_title: "Оформление заказа",
@@ -492,7 +597,8 @@
       promo_ok: "Промокод активирован!",
       promo_invalid: "Промокод не найден или исчерпан лимит.",
       promo_expired: "Срок действия промокода истёк.",
-      promo_min_order: "Минимальная сумма заказа для этого промокода:",
+      promo_min_order: "Минимальная сумма заказа по этому промокоду составляет",
+      promo_need_more: "Добавьте ещё товаров на",
       discount_row: "Скидка по промокоду:",
       free_delivery_note: "Бесплатная доставка по адресу в пределах Братиславы!",
       delivery_method_label: "Способ получения *",
@@ -548,9 +654,15 @@
       step1_t: "Krok 1: Sladkosti",
       step1_s: "Vyberte obľúbené sladkosti do boxu",
       step2_t: "Krok 2: Doplnky",
-      step2_s: "Náramky, prívesky a milé drobnosti",
+      step2_s: "Náramky, prívesky, liquidy a milé drobnosti",
       step3_t: "Krok 3: Kartička",
       step3_s: "Vyberte kartičku (bonus) a pridajte text venovania",
+      flavor_card_title: "💧 Liquidy do podov",
+      flavor_btn_choose: "Vybrať príchuť",
+      flavor_search_ph: "Hľadať príchuť (napr. Apple, Cola, Peach)...",
+      flavor_done: "Hotovo",
+      flavor_not_found: "Príchuť sa nenašla",
+      flavor_in_stock: "Skladom:",
       card_label: "Text na kartičku (voliteľné)",
       card_ph: "Napíšte milé slová, ktoré vpíšeme do kartičky...",
       checkout_title: "Dokončenie objednávky",
@@ -562,7 +674,8 @@
       promo_ok: "Promo kód bol aktivovaný!",
       promo_invalid: "Promo kód neexistuje alebo bol vyčerpaný.",
       promo_expired: "Platnosť promo kódu vypršala.",
-      promo_min_order: "Minimálna suma objednávky pre tento promo kód:",
+      promo_min_order: "Minimálna suma objednávky pre tento promo kód je",
+      promo_need_more: "Pridajte ešte tovar za",
       discount_row: "Zľava s promo kódom:",
       free_delivery_note: "Doručenie na adresu v rámci Bratislavy zdarma!",
       delivery_method_label: "Spôsob doručenia *",
@@ -616,6 +729,84 @@
     const el = document.getElementById('card-text');
     const counter = document.getElementById('card-counter');
     if (el && counter) counter.textContent = `${el.value.length} / 180`;
+  }
+
+  function isFlavorItem(item) {
+    if (!item || item.category !== 'Додатки') return false;
+    const upper = String(item.name_ua || '').trim().toUpperCase();
+    return FLAVOR_PREFIXES.some(p => upper.startsWith(p));
+  }
+
+  function getFlavorItemsForTarget() {
+    return catalog.filter(item => {
+      if (!isFlavorItem(item)) return false;
+      const t = (item.target || "Для обох").toLowerCase();
+      return (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
+    });
+  }
+
+  function openFlavorModal() {
+    document.getElementById('flavor-search-input').value = '';
+    const flavors = getFlavorItemsForTarget();
+    document.getElementById('flavor-modal-title').innerText = `${i18n[lang].flavor_btn_choose} (${flavors.length})`;
+    renderFlavorModalList();
+    document.getElementById('flavor-modal').classList.add('open');
+  }
+
+  function closeFlavorModal() {
+    document.getElementById('flavor-modal').classList.remove('open');
+  }
+
+  function closeFlavorModalOnBackdrop(e) {
+    if (e.target && e.target.id === 'flavor-modal') {
+      closeFlavorModal();
+    }
+  }
+
+  function renderFlavorModalList() {
+    const listEl = document.getElementById('flavor-modal-list');
+    const q = document.getElementById('flavor-search-input').value.trim().toLowerCase();
+    const flavors = getFlavorItemsForTarget().filter(item => {
+      if (!q) return true;
+      const allNames = `${item.name_ua} ${item.name_ru} ${item.name_sk}`.toLowerCase();
+      return allNames.includes(q);
+    });
+
+    if (flavors.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px 0; font-size:14px;">${i18n[lang].flavor_not_found}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = flavors.map(item => {
+      const qty = cart[item.id] || 0;
+      const name = getItemName(item);
+      const ctrl = qty === 0
+        ? `<button type="button" class="add-btn" style="width:auto; padding:6px 12px;" onclick="changeFlavorQty('${item.id}', 1, ${item.stock})">${i18n[lang].add}</button>`
+        : `<div class="mini-qty">
+             <button type="button" onclick="changeFlavorQty('${item.id}', -1, ${item.stock})">−</button>
+             <span>${qty}</span>
+             <button type="button" onclick="changeFlavorQty('${item.id}', 1, ${item.stock})">+</button>
+           </div>`;
+
+      return `
+        <div class="flavor-row ${qty > 0 ? 'active' : ''}">
+          <div class="flavor-row-info">
+            <div class="flavor-row-name">${name}</div>
+            <div class="flavor-row-meta">${Number(item.price).toFixed(2)} € • ${i18n[lang].flavor_in_stock} ${item.stock}</div>
+          </div>
+          ${ctrl}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function changeFlavorQty(id, delta, maxStock) {
+    const current = cart[id] || 0;
+    const next = current + delta;
+    if (next <= 0) delete cart[id];
+    else if (next <= maxStock) cart[id] = next;
+    renderFlavorModalList();
+    renderStep();
   }
 
   function notifyAdminError(context, errorMsg) {
@@ -792,9 +983,15 @@
       } else {
         appliedPromo = null;
         statusEl.className = 'promo-status err';
-        if (data.reason === 'expired') statusEl.innerText = `❌ ${i18n[lang].promo_expired}`;
-        else if (data.reason === 'min_order') statusEl.innerText = `❌ ${i18n[lang].promo_min_order} ${Number(data.minOrder).toFixed(2)} €`;
-        else statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
+        if (data.reason === 'expired') {
+          statusEl.innerText = `❌ ${i18n[lang].promo_expired}`;
+        } else if (data.reason === 'min_order') {
+          const minOrd = Number(data.minOrder || 0);
+          const diff = Math.max(0, minOrd - subtotal);
+          statusEl.innerText = `❌ ${i18n[lang].promo_min_order} ${minOrd.toFixed(2)} € (${i18n[lang].promo_need_more} ${diff.toFixed(2)} €)`;
+        } else {
+          statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
+        }
         renderSummary();
         updateTotal();
         return false;
@@ -831,6 +1028,7 @@
     const itemsDiv = document.getElementById('step-items');
     const checkoutDiv = document.getElementById('step-checkout');
     const cardBlock = document.getElementById('card-text-block');
+    const flavorBox = document.getElementById('flavor-group-container');
     const nextBtn = document.getElementById('next-step-btn');
 
     const cardsAvailable = hasCardsInStock();
@@ -854,17 +1052,63 @@
       cardBlock.style.display = (currentStep === 3) ? 'block' : 'none';
       updateCardCounter();
 
+      // Рендеримо компактну картку вибору смаку рідин на Кроці 2
+      flavorBox.innerHTML = '';
+      if (currentStep === 2) {
+        const flavors = getFlavorItemsForTarget();
+        if (flavors.length > 0) {
+          const minPrice = Math.min(...flavors.map(f => Number(f.price)));
+          const maxPrice = Math.max(...flavors.map(f => Number(f.price)));
+          const priceLabel = (minPrice === maxPrice)
+            ? `${minPrice.toFixed(2)} €`
+            : `${minPrice.toFixed(2)} – ${maxPrice.toFixed(2)} €`;
+
+          const selectedFlavors = flavors.filter(f => (cart[f.id] || 0) > 0);
+          const selectedHtml = selectedFlavors.length > 0
+            ? `<div class="selected-flavors-list">` + selectedFlavors.map(f => {
+                const qty = cart[f.id];
+                return `
+                  <div class="selected-flavor-pill">
+                    <span class="selected-flavor-name">${getItemName(f)}</span>
+                    <div class="mini-qty">
+                      <button type="button" onclick="changeQty('${f.id}', -1, ${f.stock})">−</button>
+                      <span>${qty}</span>
+                      <button type="button" onclick="changeQty('${f.id}', 1, ${f.stock})">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') + `</div>`
+            : '';
+
+          flavorBox.innerHTML = `
+            <div class="flavor-group-card">
+              <div class="flavor-group-top">
+                <div class="flavor-group-title">${i18n[lang].flavor_card_title}</div>
+                <div class="flavor-group-price">${priceLabel}</div>
+              </div>
+              <button type="button" class="flavor-open-btn" onclick="openFlavorModal()">
+                <span>${i18n[lang].flavor_btn_choose} (${flavors.length})</span>
+                <span>▾</span>
+              </button>
+              ${selectedHtml}
+            </div>
+          `;
+        }
+      }
+
       const grid = document.getElementById('items-grid');
       grid.innerHTML = '';
 
       const filtered = catalog.filter(item => {
         const matchCat = item.category === catMap[currentStep];
+        if (!matchCat) return false;
+        if (currentStep === 2 && isFlavorItem(item)) return false;
         const t = (item.target || "Для обох").toLowerCase();
-        const matchTarget = (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
-        return matchCat && matchTarget;
+        return (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
       });
 
-      if (filtered.length === 0) {
+      const hasFlavorsOnStep2 = (currentStep === 2 && getFlavorItemsForTarget().length > 0);
+      if (filtered.length === 0 && !hasFlavorsOnStep2) {
         grid.innerHTML = `<div style="grid-column: 1 / -1; color: var(--muted); font-size: 14px; padding: 20px 0;">${i18n[lang].empty_cat}</div>`;
       }
 
@@ -949,6 +1193,7 @@
 
   function renderSummary() {
     const box = document.getElementById('order-summary');
+    const sub = calcSubtotal();
     const targetDisplay = selectedTarget === 'Для нього' ? i18n[lang].target_him_val : i18n[lang].target_her_val;
     let html = `<div class="summary-row"><span>${i18n[lang].target_summary}</span><span style="color:var(--text); font-weight:600;">${targetDisplay}</span></div>`;
     html += `<div class="summary-row"><span>${i18n[lang].base_box}</span><span>${boxPrice.toFixed(2)} €</span></div>`;
@@ -959,11 +1204,19 @@
         html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(Number(item.price) * qty).toFixed(2)} €</span></div>`;
       }
     }
+
+    let minOrderWarnHtml = '';
     if (appliedPromo) {
-      const disc = calcEffectiveDiscount();
-      html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${disc.toFixed(2)} €</span></div>`;
+      if (appliedPromo.minOrder > 0 && sub < appliedPromo.minOrder) {
+        const diff = Math.max(0, appliedPromo.minOrder - sub);
+        minOrderWarnHtml = `<div class="promo-warn-box">⚠️ ${i18n[lang].promo_min_order} <b>${appliedPromo.minOrder.toFixed(2)} €</b> (${i18n[lang].promo_need_more} <b>${diff.toFixed(2)} €</b>).</div>`;
+      } else {
+        const disc = calcEffectiveDiscount();
+        html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${disc.toFixed(2)} €</span></div>`;
+      }
     }
     html += `<div class="summary-row total"><span>${i18n[lang].total_label}</span><span style="color:var(--gold)">${calcTotal().toFixed(2)} €</span></div>`;
+    html += minOrderWarnHtml;
     box.innerHTML = html;
   }
 
@@ -1000,7 +1253,8 @@
       const promoValid = await applyPromoCode();
       if (!promoValid) return;
     } else if (appliedPromo && appliedPromo.minOrder > 0 && calcSubtotal() < appliedPromo.minOrder) {
-      showPopup(`${i18n[lang].promo_min_order} ${appliedPromo.minOrder.toFixed(2)} €`);
+      const diff = Math.max(0, appliedPromo.minOrder - calcSubtotal());
+      showPopup(`${i18n[lang].promo_min_order} ${appliedPromo.minOrder.toFixed(2)} € (${i18n[lang].promo_need_more} ${diff.toFixed(2)} €)`);
       return;
     }
 
