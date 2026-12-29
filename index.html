@@ -28,7 +28,7 @@
         linear-gradient(165deg, #240c18 0%, #160b14 55%, #1c1014 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 90px;
+      padding-bottom: 132px;
       overflow-x: hidden;
     }
 
@@ -104,7 +104,6 @@
     .step-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
     .step-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 
-    /* Блок вибору смаків рідин */
     .flavor-group-card {
       background: var(--card); border: 1px solid rgba(230, 190, 88, 0.35); border-radius: var(--radius);
       padding: 14px; margin-bottom: 16px; backdrop-filter: blur(10px);
@@ -134,7 +133,6 @@
       background: none; border: none; color: #1a0d14; font-size: 16px; font-weight: 800; cursor: pointer; width: 18px;
     }
 
-    /* Модалка вибору смаків */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(10, 4, 8, 0.78); backdrop-filter: blur(6px);
       z-index: 100; display: none; align-items: flex-end; justify-content: center;
@@ -146,9 +144,7 @@
       padding: 18px 18px 24px; display: flex; flex-direction: column; animation: slideUp 0.22s ease;
     }
     @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .modal-title { font-size: 17px; font-weight: 700; }
     .modal-close {
       background: rgba(255, 255, 255, 0.08); border: none; color: var(--text);
@@ -159,9 +155,7 @@
       background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
     }
     .flavor-search:focus { border-color: var(--gold); }
-    .flavor-list {
-      overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
-    }
+    .flavor-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
     .flavor-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-border);
@@ -247,11 +241,26 @@
     .summary-row.discount { color: var(--green); font-weight: 600; }
     .summary-row.total { border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px; color: var(--text); font-weight: 700; font-size: 16px; }
 
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(28, 12, 22, 0.92);
-      backdrop-filter: blur(12px); border-top: 1px solid var(--card-border);
-      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; z-index: 60;
+    .gift-bar {
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; color: var(--text);
     }
+    .gift-bar.unlocked {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0;
+    }
+    .gift-bar-text { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; }
+    .gift-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+    .gift-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.25s ease; }
+    .gift-bar.unlocked .gift-fill { background: var(--green); }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(28, 12, 22, 0.94);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--card-border);
+      padding: 12px 20px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; z-index: 60;
+    }
+    .bottom-main { display: flex; align-items: center; justify-content: space-between; width: 100%; }
     .bottom-price-label { font-size: 11px; color: var(--muted); }
     .bottom-price-val { font-size: 18px; font-weight: 800; color: var(--gold); }
     .next-btn {
@@ -292,7 +301,6 @@
   </div>
 
   <div class="container">
-    <!-- ЕКРАН 1: ГОЛОВНА -->
     <div id="screen-home" class="screen active">
       <div class="hero">
         <div class="hero-badge" data-i18n="badge">14 Лютого • Bratislava</div>
@@ -316,7 +324,6 @@
       </a>
     </div>
 
-    <!-- ЕКРАН 1.5: ДЛЯ КОГО БОКС -->
     <div id="screen-target" class="screen">
       <div class="step-header">
         <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
@@ -339,7 +346,6 @@
       </div>
     </div>
 
-    <!-- ЕКРАН 2: КОНСТРУКТОР -->
     <div id="screen-builder" class="screen">
       <div class="step-header">
         <button class="back-link" onclick="prevStep()">← <span data-i18n="back">Назад</span></button>
@@ -366,7 +372,6 @@
 
         <div class="summary-box" id="order-summary"></div>
 
-        <!-- ПРОМОКОД -->
         <div class="form-group">
           <label class="form-label" data-i18n="promo_label">🏷️ Промокод (якщо є)</label>
           <div class="promo-row">
@@ -398,10 +403,10 @@
         </div>
 
         <div class="form-group">
-         <label class="form-label" data-i18n="name_label">Ваше ім'я *</label>
-         <input type="text" id="user-name" class="input" data-i18n-placeholder="name_ph" placeholder="Наприклад: Ігор">
+          <label class="form-label" data-i18n="name_label">Ваше ім'я *</label>
+          <input type="text" id="user-name" class="input" data-i18n-placeholder="name_ph" placeholder="Наприклад: Ігор">
         </div>
-        
+
         <div class="form-group">
           <label class="form-label" data-i18n="phone_label">Номер телефону (+421 або +380) *</label>
           <input type="tel" id="user-phone" class="input" placeholder="+421 9XX XXX XXX">
@@ -419,7 +424,6 @@
       </div>
     </div>
 
-    <!-- ЕКРАН 3: УСПІШНЕ ЗАМОВЛЕННЯ -->
     <div id="screen-success" class="screen">
       <div class="status-card">
         <div style="font-size: 48px; margin-bottom: 12px;">🤍</div>
@@ -431,19 +435,16 @@
       </div>
     </div>
 
-    <!-- ЕКРАН 4: АВТОМАТИЧНЕ ВІДСТЕЖЕННЯ ЗАМОВЛЕНЬ -->
     <div id="screen-track" class="screen">
       <div class="step-header">
         <button class="back-link" onclick="showScreen('screen-home')">← <span data-i18n="back">Назад</span></button>
       </div>
       <h2 class="step-title" data-i18n="track_title">Мої замовлення</h2>
       <p class="step-sub" data-i18n="track_sub">Актуальні статуси ваших замовлень у Box4You</p>
-
       <div id="track-result"></div>
     </div>
   </div>
 
-  <!-- МОДАЛКА ВИБОРУ СМАКУ РІДИН -->
   <div id="flavor-modal" class="modal-backdrop" onclick="closeFlavorModalOnBackdrop(event)">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -456,20 +457,30 @@
     </div>
   </div>
 
-  <!-- НИЖНЯ ПАНЕЛЬ КОНСТРУКТОРА -->
   <div id="bottom-bar" class="bottom-bar" style="display:none;">
-    <div>
-      <div class="bottom-price-label" data-i18n="total_label">Разом (з коробкою):</div>
-      <div class="bottom-price-val" id="total-price">5.00 €</div>
+    <div id="gift-progress-bar" class="gift-bar">
+      <div class="gift-bar-text">
+        <span id="gift-progress-text">🎁 До подарунку залишилось 25.00 €</span>
+        <span id="gift-progress-pct">17%</span>
+      </div>
+      <div class="gift-track">
+        <div id="gift-progress-fill" class="gift-fill"></div>
+      </div>
     </div>
-    <button class="next-btn" id="next-step-btn" onclick="nextStep()" data-i18n="next">Далі →</button>
+    <div class="bottom-main">
+      <div>
+        <div class="bottom-price-label" data-i18n="total_label">Разом (з коробкою):</div>
+        <div class="bottom-price-val" id="total-price">5.00 €</div>
+      </div>
+      <button class="next-btn" id="next-step-btn" onclick="nextStep()" data-i18n="next">Далі →</button>
+    </div>
   </div>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydabFfnMu0Ykg0HBP_mMA6tDzB40kO7x1LGe76w17EwY_rUj0hk_poc6xi9BoTlqEctw/exec";
   const LOCAL_CACHE_KEY = "box4you_local_catalog_v2";
-  // Префікси назв товарів у категорії "Додатки", які групуються в селектор смаків
   const FLAVOR_PREFIXES = ["ELFLIQ", "РІДИНА", "ЖИЖА", "LIQUID"];
+  const GIFT_THRESHOLD = 30;
 
   const tg = window.Telegram.WebApp;
   tg.expand();
@@ -528,6 +539,10 @@
       promo_min_order: "Мінімальна сума замовлення за цим промокодом становить",
       promo_need_more: "Додайте ще товарів на",
       discount_row: "Знижка за промокодом:",
+      gift_left: "До подарунку залишилось",
+      gift_unlocked: "🎁 Подарунок від 30 € додано до боксу!",
+      gift_badge: "Бонус (від 30 €)",
+      gift_val: "Подарунок-сюрприз (0 €)",
       free_delivery_note: "Безкоштовна доставка на адресу в межах Братислави!",
       delivery_method_label: "Спосіб отримання *",
       deliv_opt_addr: "🚚 Доставка за адресою",
@@ -560,7 +575,7 @@
       order_date_lbl: "Дата отримання:",
       order_items_lbl: "Склад:",
       order_sum_lbl: "Сума:",
-      fill_required: "Будь ласка, заповніть телефон, Telegram та дату отримання!",
+      fill_required: "Будь ласка, заповніть ім'я, телефон, Telegram та дату отримання!",
       invalid_phone: "Введіть коректний номер телефону у форматі +421XXXXXXXXX або +380XXXXXXXXX!",
       fill_address: "Будь ласка, вкажіть адресу доставки по Братиславі або оберіть «Домовитись з менеджером»!",
       empty_cat: "У цій категорії поки немає доступних товарів.",
@@ -607,6 +622,10 @@
       promo_min_order: "Минимальная сумма заказа по этому промокоду составляет",
       promo_need_more: "Добавьте ещё товаров на",
       discount_row: "Скидка по промокоду:",
+      gift_left: "До подарка осталось",
+      gift_unlocked: "🎁 Подарок от 30 € добавлен к боксу!",
+      gift_badge: "Бонус (от 30 €)",
+      gift_val: "Подарок-сюрприз (0 €)",
       free_delivery_note: "Бесплатная доставка по адресу в пределах Братиславы!",
       delivery_method_label: "Способ получения *",
       deliv_opt_addr: "🚚 Доставка по адресу",
@@ -639,7 +658,7 @@
       order_date_lbl: "Дата получения:",
       order_items_lbl: "Состав:",
       order_sum_lbl: "Сумма:",
-      fill_required: "Пожалуйста, заполните телефон, Telegram и дату получения!",
+      fill_required: "Пожалуйста, заполните имя, телефон, Telegram и дату получения!",
       invalid_phone: "Введите корректный номер телефона в формате +421XXXXXXXXX или +380XXXXXXXXX!",
       fill_address: "Пожалуйста, укажите адрес доставки по Братиславе или выберите «Договориться с менеджером»!",
       empty_cat: "В этой категории пока нет доступных товаров.",
@@ -686,6 +705,10 @@
       promo_min_order: "Minimálna suma objednávky pre tento promo kód je",
       promo_need_more: "Pridajte ešte tovar za",
       discount_row: "Zľava s promo kódom:",
+      gift_left: "Do darčeka zostáva",
+      gift_unlocked: "🎁 Darček od 30 € je pridaný k boxu!",
+      gift_badge: "Bonus (od 30 €)",
+      gift_val: "Darček-prekvapenie (0 €)",
       free_delivery_note: "Doručenie na adresu v rámci Bratislavy zdarma!",
       delivery_method_label: "Spôsob doručenia *",
       deliv_opt_addr: "🚚 Doručenie na adresu",
@@ -718,7 +741,7 @@
       order_date_lbl: "Dátum doručenia:",
       order_items_lbl: "Obsah:",
       order_sum_lbl: "Suma:",
-      fill_required: "Prosím, vyplňte telefón, Telegram a dátum doručenia!",
+      fill_required: "Prosím, vyplňte meno, telefón, Telegram a dátum doručenia!",
       invalid_phone: "Zadajte platné telefónne číslo vo formáte +421XXXXXXXXX alebo +380XXXXXXXXX!",
       fill_address: "Prosím, zadajte adresu doručenia v Bratislave alebo zvoľte «Dohodnúť sa s manažérom»!",
       empty_cat: "V tejto kategórii zatiaľ nie sú dostupné položky.",
@@ -769,9 +792,7 @@
   }
 
   function closeFlavorModalOnBackdrop(e) {
-    if (e.target && e.target.id === 'flavor-modal') {
-      closeFlavorModal();
-    }
+    if (e.target && e.target.id === 'flavor-modal') closeFlavorModal();
   }
 
   function renderFlavorModalList() {
@@ -779,8 +800,7 @@
     const q = document.getElementById('flavor-search-input').value.trim().toLowerCase();
     const flavors = getFlavorItemsForTarget().filter(item => {
       if (!q) return true;
-      const allNames = `${item.name_ua} ${item.name_ru} ${item.name_sk}`.toLowerCase();
-      return allNames.includes(q);
+      return `${item.name_ua} ${item.name_ru} ${item.name_sk}`.toLowerCase().includes(q);
     });
 
     if (flavors.length === 0) {
@@ -826,11 +846,7 @@
       : "unknown";
     fetch(SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({
-        action: 'reportError',
-        user: userInfo,
-        error: `${context}: ${errorMsg}`
-      })
+      body: JSON.stringify({ action: 'reportError', user: userInfo, error: `${context}: ${errorMsg}` })
     }).catch(() => {});
   }
 
@@ -853,9 +869,8 @@
       const key = el.getAttribute('data-i18n-placeholder');
       if (i18n[lang][key]) el.placeholder = i18n[lang][key];
     });
-    if (document.getElementById('screen-builder').classList.contains('active')) {
-      renderStep();
-    }
+    if (document.getElementById('screen-builder').classList.contains('active')) renderStep();
+    updateTotal();
   }
 
   function setDeliveryMode(mode) {
@@ -898,9 +913,7 @@
     updateTotal();
     if (document.getElementById('screen-builder').classList.contains('active') && catalog.length > 0) {
       document.getElementById('builder-loading').style.display = 'none';
-      if (currentStep === 3 && !hasCardsInStock()) {
-        currentStep = 4;
-      }
+      if (currentStep === 3 && !hasCardsInStock()) currentStep = 4;
       renderStep();
     }
   }
@@ -919,9 +932,7 @@
 
     try {
       const savedCache = localStorage.getItem(LOCAL_CACHE_KEY);
-      if (savedCache) {
-        applyCatalogData(JSON.parse(savedCache));
-      }
+      if (savedCache) applyCatalogData(JSON.parse(savedCache));
     } catch (e) {}
 
     try {
@@ -929,9 +940,7 @@
       const data = await res.json();
       if (data.status === 'ok') {
         applyCatalogData(data);
-        try {
-          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data));
-        } catch (e) {}
+        try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
       } else {
         notifyAdminError("initApp getCatalog", data.message);
       }
@@ -965,7 +974,6 @@
     const applyBtn = document.getElementById('apply-promo-btn');
     const submitBtn = document.getElementById('next-step-btn');
     const code = input.value.trim().toUpperCase();
-
     if (!code) return false;
 
     const subtotal = calcSubtotal();
@@ -994,15 +1002,12 @@
       } else {
         appliedPromo = null;
         statusEl.className = 'promo-status err';
-        if (data.reason === 'expired') {
-          statusEl.innerText = `❌ ${i18n[lang].promo_expired}`;
-        } else if (data.reason === 'min_order') {
+        if (data.reason === 'expired') statusEl.innerText = `❌ ${i18n[lang].promo_expired}`;
+        else if (data.reason === 'min_order') {
           const minOrd = Number(data.minOrder || 0);
           const diff = Math.max(0, minOrd - subtotal);
           statusEl.innerText = `❌ ${i18n[lang].promo_min_order} ${minOrd.toFixed(2)} € (${i18n[lang].promo_need_more} ${diff.toFixed(2)} €)`;
-        } else {
-          statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
-        }
+        } else statusEl.innerText = `❌ ${i18n[lang].promo_invalid}`;
         renderSummary();
         updateTotal();
         return false;
@@ -1018,9 +1023,7 @@
   }
 
   function selectTarget(target) {
-    if (selectedTarget !== target) {
-      cart = {};
-    }
+    if (selectedTarget !== target) cart = {};
     selectedTarget = target;
     currentStep = 1;
     showScreen('screen-builder');
@@ -1043,9 +1046,7 @@
     const nextBtn = document.getElementById('next-step-btn');
 
     const cardsAvailable = hasCardsInStock();
-    if (currentStep === 3 && !cardsAvailable) {
-      currentStep = 4;
-    }
+    if (currentStep === 3 && !cardsAvailable) currentStep = 4;
 
     const totalSteps = cardsAvailable ? 4 : 3;
     const displayStep = (!cardsAvailable && currentStep === 4) ? 3 : currentStep;
@@ -1063,32 +1064,24 @@
       cardBlock.style.display = (currentStep === 3) ? 'block' : 'none';
       updateCardCounter();
 
-      // Рендеримо компактну картку вибору смаку рідин на Кроці 2
       flavorBox.innerHTML = '';
       if (currentStep === 2) {
         const flavors = getFlavorItemsForTarget();
         if (flavors.length > 0) {
           const minPrice = Math.min(...flavors.map(f => Number(f.price)));
           const maxPrice = Math.max(...flavors.map(f => Number(f.price)));
-          const priceLabel = (minPrice === maxPrice)
-            ? `${minPrice.toFixed(2)} €`
-            : `${minPrice.toFixed(2)} – ${maxPrice.toFixed(2)} €`;
-
+          const priceLabel = (minPrice === maxPrice) ? `${minPrice.toFixed(2)} €` : `${minPrice.toFixed(2)} – ${maxPrice.toFixed(2)} €`;
           const selectedFlavors = flavors.filter(f => (cart[f.id] || 0) > 0);
           const selectedHtml = selectedFlavors.length > 0
-            ? `<div class="selected-flavors-list">` + selectedFlavors.map(f => {
-                const qty = cart[f.id];
-                return `
-                  <div class="selected-flavor-pill">
-                    <span class="selected-flavor-name">${getItemName(f)}</span>
-                    <div class="mini-qty">
-                      <button type="button" onclick="changeQty('${f.id}', -1, ${f.stock})">−</button>
-                      <span>${qty}</span>
-                      <button type="button" onclick="changeQty('${f.id}', 1, ${f.stock})">+</button>
-                    </div>
+            ? `<div class="selected-flavors-list">` + selectedFlavors.map(f => `
+                <div class="selected-flavor-pill">
+                  <span class="selected-flavor-name">${getItemName(f)}</span>
+                  <div class="mini-qty">
+                    <button type="button" onclick="changeQty('${f.id}', -1, ${f.stock})">−</button>
+                    <span>${cart[f.id]}</span>
+                    <button type="button" onclick="changeQty('${f.id}', 1, ${f.stock})">+</button>
                   </div>
-                `;
-              }).join('') + `</div>`
+                </div>`).join('') + `</div>`
             : '';
 
           flavorBox.innerHTML = `
@@ -1111,8 +1104,7 @@
       grid.innerHTML = '';
 
       const filtered = catalog.filter(item => {
-        const matchCat = item.category === catMap[currentStep];
-        if (!matchCat) return false;
+        if (item.category !== catMap[currentStep]) return false;
         if (currentStep === 2 && isFlavorItem(item)) return false;
         const t = (item.target || "Для обох").toLowerCase();
         return (t === "для обох" || t === "для обоих" || t === "універсально" || t === selectedTarget.toLowerCase());
@@ -1126,10 +1118,7 @@
       filtered.forEach(item => {
         const qty = cart[item.id] || 0;
         const name = getItemName(item);
-        const imgHtml = item.image
-          ? `<img src="${item.image}" class="item-img" alt="${name}">`
-          : `<div class="item-img">🎁</div>`;
-
+        const imgHtml = item.image ? `<img src="${item.image}" class="item-img" alt="${name}">` : `<div class="item-img">🎁</div>`;
         const btnHtml = qty === 0
           ? `<button class="add-btn" onclick="changeQty('${item.id}', 1, ${item.stock})">${i18n[lang].add}</button>`
           : `<div class="qty-controls">
@@ -1159,8 +1148,7 @@
   }
 
   function changeQty(id, delta, maxStock) {
-    const current = cart[id] || 0;
-    const next = current + delta;
+    const next = (cart[id] || 0) + delta;
     if (next <= 0) delete cart[id];
     else if (next <= maxStock) cart[id] = next;
     renderStep();
@@ -1179,27 +1167,36 @@
     const sub = calcSubtotal();
     if (!appliedPromo) return sub;
     if (appliedPromo.minOrder > 0 && sub < appliedPromo.minOrder) return sub;
-
-    let rawDiscount = (appliedPromo.type === '%')
-      ? sub * (appliedPromo.value / 100)
-      : Math.min(sub, appliedPromo.value);
-
-    if (appliedPromo.maxDiscount > 0) {
-      rawDiscount = Math.min(rawDiscount, appliedPromo.maxDiscount);
-    }
-
-    const rawFinal = Math.max(0, sub - rawDiscount);
-    return roundToFiveCents(rawFinal);
+    let rawDiscount = (appliedPromo.type === '%') ? sub * (appliedPromo.value / 100) : Math.min(sub, appliedPromo.value);
+    if (appliedPromo.maxDiscount > 0) rawDiscount = Math.min(rawDiscount, appliedPromo.maxDiscount);
+    return roundToFiveCents(Math.max(0, sub - rawDiscount));
   }
 
   function calcEffectiveDiscount() {
-    const sub = calcSubtotal();
-    const finalSum = calcTotal();
-    return Math.max(0, Number((sub - finalSum).toFixed(2)));
+    return Math.max(0, Number((calcSubtotal() - calcTotal()).toFixed(2)));
   }
 
   function updateTotal() {
+    const sub = calcSubtotal();
     document.getElementById('total-price').innerText = calcTotal().toFixed(2) + ' €';
+
+    const bar = document.getElementById('gift-progress-bar');
+    const txt = document.getElementById('gift-progress-text');
+    const pctEl = document.getElementById('gift-progress-pct');
+    const fill = document.getElementById('gift-progress-fill');
+    if (!bar || !txt || !pctEl || !fill) return;
+
+    const pct = Math.min(100, Math.round((sub / GIFT_THRESHOLD) * 100));
+    fill.style.width = `${pct}%`;
+    pctEl.innerText = `${pct}%`;
+
+    if (sub >= GIFT_THRESHOLD) {
+      bar.classList.add('unlocked');
+      txt.innerText = i18n[lang].gift_unlocked;
+    } else {
+      bar.classList.remove('unlocked');
+      txt.innerText = `🎁 ${i18n[lang].gift_left} ${(GIFT_THRESHOLD - sub).toFixed(2)} €`;
+    }
   }
 
   function renderSummary() {
@@ -1210,10 +1207,7 @@
     html += `<div class="summary-row"><span>${i18n[lang].base_box}</span><span>${boxPrice.toFixed(2)} €</span></div>`;
     for (const [id, qty] of Object.entries(cart)) {
       const item = catalog.find(i => String(i.id) === String(id));
-      if (item) {
-        const name = getItemName(item);
-        html += `<div class="summary-row"><span>${name} × ${qty}</span><span>${(Number(item.price) * qty).toFixed(2)} €</span></div>`;
-      }
+      if (item) html += `<div class="summary-row"><span>${getItemName(item)} × ${qty}</span><span>${(Number(item.price) * qty).toFixed(2)} €</span></div>`;
     }
 
     let minOrderWarnHtml = '';
@@ -1222,9 +1216,11 @@
         const diff = Math.max(0, appliedPromo.minOrder - sub);
         minOrderWarnHtml = `<div class="promo-warn-box">⚠️ ${i18n[lang].promo_min_order} <b>${appliedPromo.minOrder.toFixed(2)} €</b> (${i18n[lang].promo_need_more} <b>${diff.toFixed(2)} €</b>).</div>`;
       } else {
-        const disc = calcEffectiveDiscount();
-        html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${disc.toFixed(2)} €</span></div>`;
+        html += `<div class="summary-row discount"><span>${i18n[lang].discount_row} (${appliedPromo.code})</span><span>−${calcEffectiveDiscount().toFixed(2)} €</span></div>`;
       }
+    }
+    if (sub >= GIFT_THRESHOLD) {
+      html += `<div class="summary-row discount"><span>${i18n[lang].gift_badge}</span><span>${i18n[lang].gift_val}</span></div>`;
     }
     html += `<div class="summary-row total"><span>${i18n[lang].total_label}</span><span style="color:var(--gold)">${calcTotal().toFixed(2)} €</span></div>`;
     html += minOrderWarnHtml;
@@ -1232,31 +1228,18 @@
   }
 
   function prevStep() {
-    if (currentStep === 4 && !hasCardsInStock()) {
-      currentStep = 2;
-      renderStep();
-      return;
-    }
-    if (currentStep > 1) {
-      currentStep--;
-      renderStep();
-    } else {
-      showScreen('screen-target');
-    }
+    if (currentStep === 4 && !hasCardsInStock()) { currentStep = 2; renderStep(); return; }
+    if (currentStep > 1) { currentStep--; renderStep(); }
+    else showScreen('screen-target');
   }
 
   async function nextStep() {
     if (currentStep < 4) {
-      if (currentStep === 2 && !hasCardsInStock()) {
-        currentStep = 4;
-      } else {
-        currentStep++;
-      }
+      currentStep = (currentStep === 2 && !hasCardsInStock()) ? 4 : currentStep + 1;
       renderStep();
       window.scrollTo(0, 0);
       return;
     }
-
     if (isCheckingPromo) return;
 
     const rawPromoCode = document.getElementById('promo-input').value.trim().toUpperCase();
@@ -1269,40 +1252,20 @@
       return;
     }
 
-    const rawPhone = document.getElementById('user-phone').value.trim();
-    const cleanPhone = rawPhone.replace(/[\s\-()]/g, '');
+    const customerName = document.getElementById('user-name').value.trim();
+    const cleanPhone = document.getElementById('user-phone').value.trim().replace(/[\s\-()]/g, '');
     const username = document.getElementById('user-tg').value.trim();
-    const rawDeliveryDate = document.getElementById('delivery-date').value;
-    const formattedDeliveryDate = formatToDDMMYYYY(rawDeliveryDate);
+    const formattedDeliveryDate = formatToDDMMYYYY(document.getElementById('delivery-date').value);
     const cardText = document.getElementById('card-text').value.trim().substring(0, 180);
     const wish = document.getElementById('special-wish').value.trim();
     const address = document.getElementById('user-address').value.trim();
 
-    if (deliveryMode === 'address' && !address) {
-      showPopup(i18n[lang].fill_address);
-      return;
-    }
+    if (deliveryMode === 'address' && !address) { showPopup(i18n[lang].fill_address); return; }
+    if (!customerName || !cleanPhone || !username || !formattedDeliveryDate) { showPopup(i18n[lang].fill_required); return; }
+    if (closedDates.includes(formattedDeliveryDate)) { showPopup(i18n[lang].date_closed_err); return; }
+    if (!/^\+(421|380)\d{9}$/.test(cleanPhone)) { showPopup(i18n[lang].invalid_phone); return; }
 
-    if (!cleanPhone || !username || !formattedDeliveryDate) {
-      showPopup(i18n[lang].fill_required);
-      return;
-    }
-
-    if (closedDates.includes(formattedDeliveryDate)) {
-      showPopup(i18n[lang].date_closed_err);
-      return;
-    }
-
-    const phoneRegex = /^\+(421|380)\d{9}$/;
-    if (!phoneRegex.test(cleanPhone)) {
-      showPopup(i18n[lang].invalid_phone);
-      return;
-    }
-
-    const deliveryInfo = (deliveryMode === 'address')
-      ? `Безкоштовна доставка: ${address}`
-      : "Домовитись з менеджером";
-
+    const deliveryInfo = (deliveryMode === 'address') ? `Безкоштовна доставка: ${address}` : "Домовитись з менеджером";
     const btn = document.getElementById('next-step-btn');
     btn.disabled = true;
     btn.innerText = i18n[lang].sending;
@@ -1319,17 +1282,11 @@
       const response = await fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({
-          userId: userId,
-          lang: lang,
-          target: selectedTarget,
-          deliveryInfo: deliveryInfo,
-          username: username,
-          phone: cleanPhone,
-          deliveryDate: formattedDeliveryDate,
-          items: orderedItems,
-          cardText: cardText,
-          wish: wish,
+          userId, lang, target: selectedTarget, deliveryInfo,
+          customerName, username, phone: cleanPhone, deliveryDate: formattedDeliveryDate,
+          items: orderedItems, cardText, wish,
           promoCode: appliedPromo ? appliedPromo.code : "",
+          freeGift: calcSubtotal() >= GIFT_THRESHOLD,
           total: calcTotal().toFixed(2)
         })
       });
@@ -1363,6 +1320,7 @@
     document.getElementById('promo-input').value = '';
     document.getElementById('promo-status').innerText = '';
     document.getElementById('user-address').value = '';
+    document.getElementById('user-name').value = '';
     document.getElementById('card-text').value = '';
     updateCardCounter();
     document.getElementById('special-wish').value = '';
@@ -1384,27 +1342,17 @@
       const data = await res.json();
 
       if (data.status === 'ok' && data.orders && data.orders.length > 0) {
-        let html = '';
-        data.orders.forEach(o => {
-          html += `
-            <div class="order-history-card">
-              <div class="order-history-top">
-                <span style="font-weight:800; font-size:16px; color:var(--text);">#${o.orderNumber}</span>
-                <span class="order-badge">${o.orderStatus}</span>
-              </div>
-              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">
-                <b style="color:var(--text);">${i18n[lang].order_date_lbl}</b> ${o.deliveryDate}
-              </div>
-              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">
-                <b style="color:var(--text);">${i18n[lang].order_items_lbl}</b> ${o.items}
-              </div>
-              <div style="font-size:14px; color:var(--gold); font-weight:700; margin-top:8px;">
-                ${i18n[lang].order_sum_lbl} ${o.total}
-              </div>
+        resDiv.innerHTML = data.orders.map(o => `
+          <div class="order-history-card">
+            <div class="order-history-top">
+              <span style="font-weight:800; font-size:16px; color:var(--text);">#${o.orderNumber}</span>
+              <span class="order-badge">${o.orderStatus}</span>
             </div>
-          `;
-        });
-        resDiv.innerHTML = html;
+            <div style="font-size:13px; color:var(--muted); margin-bottom:6px;"><b style="color:var(--text);">${i18n[lang].order_date_lbl}</b> ${o.deliveryDate}</div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:6px;"><b style="color:var(--text);">${i18n[lang].order_items_lbl}</b> ${o.items}</div>
+            <div style="font-size:14px; color:var(--gold); font-weight:700; margin-top:8px;">${i18n[lang].order_sum_lbl} ${o.total}</div>
+          </div>
+        `).join('');
       } else {
         resDiv.innerHTML = `<div class="status-card" style="border-color:var(--card-border); color:var(--muted);">${i18n[lang].no_orders}</div>`;
       }
